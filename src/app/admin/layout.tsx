@@ -1,11 +1,8 @@
 import type { Metadata } from "next";
-import { Container } from "@/components/ui/container";
 
-export const metadata: Metadata = {
-  title: { default: "Admin", template: "%s | Admin" },
-  robots: { index: false, follow: false },
-};
+export const metadata: Metadata = { title: { default: "Admin", template: "%s | CareerDrop Admin" }, robots: { index: false, follow: false } };
 
-export default function AdminLayout({ children }: LayoutProps<"/admin">) {
-  return <Container className="py-10">{children}</Container>;
+/** Shared by the login page and the signed-in panel. The panel's chrome lives in (panel)/layout.tsx. */
+export default function AdminRootLayout({ children }: LayoutProps<"/admin">) {
+  return children;
 }
