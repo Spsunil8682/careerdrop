@@ -1,0 +1,418 @@
+// CareerDrop database schema.
+// Unknown information is stored as NULL, never invented.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/* ───────────────────────────── Enums ───────────────────────────── */
+
+enum WorkMode {
+  ONSITE
+  HYBRID
+  REMOTE
+}
+
+enum EmploymentType {
+  FULL_TIME
+  PART_TIME
+  CONTRACT
+  INTERNSHIP
+}
+
+enum JobStatus {
+  DRAFT
+  PUBLISHED
+  EXPIRED
+  ARCHIVED
+}
+
+enum SalaryPeriod {
+  HOUR
+  DAY
+  MONTH
+  YEAR
+}
+
+enum ApplicationMethodType {
+  EXTERNAL_LINK
+  EMAIL
+  PHONE
+}
+
+enum SourceType {
+  JOB_BOARD
+  COMPANY_SITE
+  RECRUITER_POST
+  SOCIAL
+  OTHER
+}
+
+enum CommunityChannel {
+  WHATSAPP
+  TELEGRAM
+}
+
+enum ReportReason {
+  EXPIRED
+  SUSPICIOUS
+  INCORRECT_INFO
+  DUPLICATE
+  OTHER
+}
+
+enum ReportStatus {
+  OPEN
+  RESOLVED
+  DISMISSED
+}
+
+enum ActorType {
+  ADMIN
+  API_KEY
+  SYSTEM
+}
+
+/* ───────────────────────────── Admin ───────────────────────────── */
+
+model Admin {
+  id               String    @id @default(cuid())
+  email            String    @unique
+  name             String?
+  passwordHash     String
+  isActive         Boolean   @default(true)
+  failedLoginCount Int       @default(0)
+  lockedUntil      DateTime?
+  lastLoginAt      DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  apiKeys ApiKey[]
+}
+
+/* ─────────────────────────── Catalogue ─────────────────────────── */
+
+model Company {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  /// Lower-cased alphanumeric form of the name, used to avoid duplicate companies.
+  nameKey     String   @unique
+  logoUrl     String?
+  websiteUrl  String?
+  careersUrl  String?
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  jobs Job[]
+
+  @@index([createdAt(sort: Desc)])
+}
+
+model Category {
+  id             String   @id @default(cuid())
+  name           String
+  slug           String   @unique
+  description    String?
+  /// Intro paragraph for the category landing page (SEO copy).
+  intro          String?
+  seoTitle       String?
+  seoDescription String?
+  sortOrder      Int      @default(0)
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  jobs Job[]
+
+  @@index([isActive, sortOrder])
+}
+
+model Skill {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  createdAt DateTime @default(now())
+
+  jobs JobSkill[]
+}
+
+model JobSource {
+  id        String     @id @default(cuid())
+  name      String
+  slug      String     @unique
+  type      SourceType @default(OTHER)
+  baseUrl   String?
+  isActive  Boolean    @default(true)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  jobs Job[]
+}
+
+/* ──────────────────────────── Jobs ──────────────────────────── */
+
+model Job {
+  id        String @id @default(cuid())
+  title     String
+  slug      String @unique
+  companyId String
+  /// Nullable so an unclassified job can be saved as a draft; publishing requires one.
+  categoryId String?
+
+  description      String
+  responsibilities String[]
+  qualifications   String[]
+  applicationInstructions String?
+
+  /// Years of experience. NULL means not stated. Freshers: min 0.
+  experienceMin Int?
+  experienceMax Int?
+
+  salaryMin      Int?
+  salaryMax      Int?
+  /// ISO 4217 code, e.g. INR. NULL unless a salary is stated.
+  salaryCurrency String?
+  salaryPeriod   SalaryPeriod?
+  /// Salary normalised to INR per year, for filtering. NULL for other currencies.
+  salaryMinAnnualInr Int?
+  salaryMaxAnnualInr Int?
+
+  /// Display location, e.g. "Bengaluru, Karnataka, India".
+  location     String?
+  city         String?
+  citySlug     String?
+  state        String?
+  /// ISO 3166-1 alpha-2, e.g. IN. Used for JobPosting structured data.
+  country      String?
+  workMode     WorkMode
+  employmentType EmploymentType
+
+  sourceId        String?
+  sourceUrl       String?
+  /// Normalised sourceUrl; unique so the same posting is never added twice.
+  sourceUrlKey    String?   @unique
+  /// Hash of normalised company + title + location, for duplicate detection.
+  fingerprint     String
+  originalPostedAt DateTime?
+  /// Application deadline / validThrough, if known.
+  expiresAt       DateTime?
+
+  status      JobStatus @default(DRAFT)
+  isFeatured  Boolean   @default(false)
+  /// Development seed data. Shown with a badge and kept out of search engines.
+  isDemo      Boolean   @default(false)
+  publishedAt DateTime?
+  expiredAt   DateTime?
+  archivedAt  DateTime?
+  /// originalPostedAt, else publishedAt. Used for sorting and the posting-date filter.
+  postedAt    DateTime?
+
+  seoTitle       String?
+  seoDescription String?
+
+  /// Lower-cased title, company, skills and location, searched with trigram ILIKE.
+  searchText String @default("")
+
+  createdVia ActorType @default(ADMIN)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  company  Company   @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  category Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  source   JobSource? @relation(fields: [sourceId], references: [id], onDelete: SetNull)
+
+  skills             JobSkill[]
+  applicationMethods JobApplicationMethod[]
+  views              JobView[]
+  applicationClicks  ApplicationClick[]
+  reports            JobReport[]
+
+  @@index([status, postedAt(sort: Desc)])
+  @@index([status, isFeatured, postedAt(sort: Desc)])
+  @@index([categoryId, status, postedAt(sort: Desc)])
+  @@index([companyId, status])
+  @@index([citySlug, status])
+  @@index([workMode, status])
+  @@index([employmentType, status])
+  @@index([status, expiresAt])
+  @@index([sourceId])
+  @@index([fingerprint])
+  @@index([searchText(ops: raw("gin_trgm_ops"))], type: Gin)
+}
+
+model JobSkill {
+  jobId   String
+  skillId String
+
+  job   Job   @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  skill Skill @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@id([jobId, skillId])
+  @@index([skillId])
+}
+
+model JobApplicationMethod {
+  id        String                @id @default(cuid())
+  jobId     String
+  type      ApplicationMethodType
+  /// Button label for links, e.g. "LinkedIn". Optional.
+  label     String?
+  url       String?
+  email     String?
+  phone     String?
+  /// Recruiter has agreed to be contacted on WhatsApp at `phone`.
+  whatsappAuthorized Boolean @default(false)
+  /// Admin confirms the email/phone was shared publicly for applications.
+  /// Contacts that are not verified are never shown on the public site.
+  publicContactVerified Boolean   @default(false)
+  verifiedAt            DateTime?
+  sortOrder Int                   @default(0)
+  createdAt DateTime              @default(now())
+
+  job    Job                @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  clicks ApplicationClick[]
+
+  @@index([jobId, sortOrder])
+}
+
+/* ─────────────────────────── Analytics ─────────────────────────── */
+// Analytics rows hold no personal data: no IP address, user agent or identifiers.
+
+model JobView {
+  id           String   @id @default(cuid())
+  jobId        String
+  referrerHost String?
+  createdAt    DateTime @default(now())
+
+  job Job @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@index([jobId, createdAt])
+  @@index([createdAt])
+}
+
+model ApplicationClick {
+  id         String                @id @default(cuid())
+  jobId      String
+  methodId   String?
+  methodType ApplicationMethodType
+  createdAt  DateTime              @default(now())
+
+  job    Job                   @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  method JobApplicationMethod? @relation(fields: [methodId], references: [id], onDelete: SetNull)
+
+  @@index([jobId, createdAt])
+  @@index([createdAt])
+}
+
+model CommunityClick {
+  id        String           @id @default(cuid())
+  channel   CommunityChannel
+  /// Where the button was shown: home, nav, jobs, job_detail, footer, ...
+  placement String
+  createdAt DateTime         @default(now())
+
+  @@index([channel, createdAt])
+  @@index([createdAt])
+}
+
+model JobReport {
+  id            String       @id @default(cuid())
+  jobId         String
+  reason        ReportReason
+  details       String?
+  /// Optional; only stored if the reporter wants a reply.
+  reporterEmail String?
+  status        ReportStatus @default(OPEN)
+  resolvedAt    DateTime?
+  resolutionNote String?
+  createdAt     DateTime     @default(now())
+
+  job Job @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt(sort: Desc)])
+  @@index([jobId])
+}
+
+/* ─────────────────────────── Platform ─────────────────────────── */
+
+model PlatformSettings {
+  id                  String   @id @default("default")
+  whatsappChannelUrl  String?
+  telegramChannelUrl  String?
+  contactEmail        String?
+  updatedAt           DateTime @updatedAt
+}
+
+model ApiKey {
+  id          String    @id @default(cuid())
+  name        String
+  /// First characters of the key, shown in the admin to identify it.
+  prefix      String
+  /// SHA-256 of the full key. The key itself is shown once and never stored.
+  keyHash     String    @unique
+  /// Values such as "jobs:read", "jobs:write", "jobs:publish", "jobs:expire".
+  scopes      String[]
+  rateLimitPerMinute Int @default(60)
+  lastUsedAt  DateTime?
+  expiresAt   DateTime?
+  revokedAt   DateTime?
+  createdById String?
+  createdAt   DateTime  @default(now())
+
+  createdBy Admin?              @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  idempotency IdempotencyRecord[]
+}
+
+model IdempotencyRecord {
+  id             String    @id @default(cuid())
+  apiKeyId       String
+  key            String
+  /// Hash of method + path + body, so a reused key with a different request is rejected.
+  requestHash    String
+  /// NULL while the first request is still being processed.
+  responseStatus Int?
+  responseBody   Json?
+  createdAt      DateTime  @default(now())
+  expiresAt      DateTime
+
+  apiKey ApiKey @relation(fields: [apiKeyId], references: [id], onDelete: Cascade)
+
+  @@unique([apiKeyId, key])
+  @@index([expiresAt])
+}
+
+model RateLimitBucket {
+  key         String
+  windowStart DateTime
+  count       Int      @default(0)
+
+  @@id([key, windowStart])
+  @@index([windowStart])
+}
+
+model AuditLog {
+  id         String    @id @default(cuid())
+  actorType  ActorType
+  actorId    String?
+  /// Human-readable actor, e.g. an admin's email or an API key's name.
+  actorLabel String?
+  /// Dotted action name, e.g. job.created, job.published, apikey.revoked.
+  action     String
+  entityType String
+  entityId   String?
+  summary    String?
+  metadata   Json?
+  requestId  String?
+  createdAt  DateTime  @default(now())
+
+  @@index([entityType, entityId, createdAt(sort: Desc)])
+  @@index([createdAt(sort: Desc)])
+  @@index([actorType, actorId])
+}

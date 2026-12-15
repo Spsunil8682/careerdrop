@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: careerdrop
+          POSTGRES_PASSWORD: careerdrop
+          POSTGRES_DB: careerdrop
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U careerdrop -d careerdrop"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://careerdrop:careerdrop@localhost:5432/careerdrop
+      TEST_DATABASE_URL: postgresql://careerdrop:careerdrop@localhost:5432/careerdrop_test
+      # Throwaway values for CI only. Production secrets live in the hosting provider.
+      AUTH_SECRET: ci-only-secret-ci-only-secret-ci-only-secret
+      NEXT_PUBLIC_SITE_URL: http://localhost:3100
+      SEED_ADMIN_EMAIL: admin@careerdrop.local
+      SEED_ADMIN_PASSWORD: ci-only-admin-password-123
+      SEED_DEMO_JOBS: "true"
+      CRON_SECRET: ci-cron-secret
+      LOGIN_RATE_LIMIT: "1000"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Create the test database
+        run: PGPASSWORD=careerdrop psql -h localhost -U careerdrop -d careerdrop -c "CREATE DATABASE careerdrop_test OWNER careerdrop;"
+
+      - name: Lint
+        run: npm run lint
+      - name: Type check
+        run: npm run typecheck
+      - name: Unit tests
+        run: npm run test:unit
+      - name: Integration tests
+        run: npm run test:integration
+
+      - name: Apply migrations and seed
+        run: |
+          npm run db:deploy
+          npm run db:seed
+      - name: Check the committed OpenAPI spec is current
+        run: |
+          npm run openapi
+          git diff --exit-code docs/openapi.json || (echo "docs/openapi.json is out of date. Run npm run openapi and commit." && exit 1)
+      - name: Build
+        run: npm run build
+
+      - name: Install browsers
+        run: npx playwright install --with-deps chromium
+      - name: End-to-end tests
+        run: npm run test:e2e
+        env:
+          CI: "true"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7

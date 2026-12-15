@@ -1,0 +1,24 @@
+import { NextResponse } from "next/server";
+import { logger } from "@/lib/logger";
+import { isSafeExternalUrl } from "@/lib/url";
+import { trackCommunityClick } from "@/services/tracking.service";
+import { getCommunityLinks } from "@/services/public-jobs";
+
+const noStore = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" };
+
+/** Records a community click and redirects to the channel link configured in the admin dashboard. */
+export async function GET(request: Request, ctx: RouteContext<"/community/[channel]">) {
+  const { channel } = await ctx.params;
+  const url = new URL(request.url);
+  const fallback = NextResponse.redirect(new URL("/community", url), { status: 302, headers: noStore });
+  try {
+    const links = await getCommunityLinks();
+    const target = channel === "whatsapp" ? links.whatsapp : channel === "telegram" ? links.telegram : null;
+    if (!target || !isSafeExternalUrl(target)) return fallback;
+    await trackCommunityClick(channel.toUpperCase(), url.searchParams.get("from"), request.headers.get("user-agent"));
+    return NextResponse.redirect(target, { status: 302, headers: noStore });
+  } catch (error) {
+    logger.error("community redirect failed", { error });
+    return fallback;
+  }
+}
