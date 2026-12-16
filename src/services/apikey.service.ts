@@ -10,6 +10,8 @@ export interface AuthenticatedKey {
   name: string;
   scopes: ApiScope[];
   rateLimitPerMinute: number;
+  /** True for a connection minted by the OAuth flow. Those may only reach the endpoints behind the MCP tools. */
+  oauth: boolean;
 }
 
 /** Creates a key. The plaintext is returned once and never stored. */
@@ -45,9 +47,11 @@ export async function authenticateKey(rawKey: string | null, now = new Date()): 
   if (!rawKey) throw fail();
   const row = await keys.findApiKeyByHash(hashApiKey(rawKey));
   if (!row || row.revokedAt || (row.expiresAt && row.expiresAt <= now)) throw fail();
+  // OAuth access tokens are short-lived and die with the admin account.
+  if (row.oauthGrant && (row.oauthGrant.accessExpiresAt <= now || !row.oauthGrant.admin.isActive)) throw fail();
   // Avoid a write on every request: touch at most once a minute.
   if (!row.lastUsedAt || now.getTime() - row.lastUsedAt.getTime() > 60_000) void keys.touchApiKey(row.id);
-  return { id: row.id, name: row.name, scopes: row.scopes.filter(isApiScope), rateLimitPerMinute: row.rateLimitPerMinute };
+  return { id: row.id, name: row.name, scopes: row.scopes.filter(isApiScope), rateLimitPerMinute: row.rateLimitPerMinute, oauth: !!row.oauthGrant };
 }
 
 export function requireScope(key: AuthenticatedKey, scope: ApiScope) {

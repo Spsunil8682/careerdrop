@@ -5,6 +5,7 @@ import { ZodError } from "zod";
 import type { ApiScope } from "@/config/options";
 import { extractApiKey } from "@/lib/api-keys";
 import { AppError } from "@/lib/errors";
+import { isOAuthRouteAllowed } from "@/lib/oauth";
 import { logger } from "@/lib/logger";
 import { clientKey, rateLimit, type RateLimitResult } from "@/lib/ratelimit";
 import * as keys from "@/repositories/apikey.repository";
@@ -91,6 +92,8 @@ export async function handleApi(
       throw new AppError("RATE_LIMITED", `Rate limit of ${rl.limit} requests per minute exceeded.`, { retryAfterSeconds: rl.retryAfterSeconds });
     }
     requireScope(key, opts.scope);
+    if (key.oauth && !isOAuthRouteAllowed(request.method, new URL(request.url).pathname))
+      throw new AppError("FORBIDDEN", "OAuth connections can only read metadata, check duplicates and create drafts.");
 
     const { raw, body } = (await readJson(request)) as { raw: string; body: unknown };
     const url = new URL(request.url);

@@ -93,6 +93,8 @@ model Admin {
   updatedAt        DateTime  @updatedAt
 
   apiKeys ApiKey[]
+  oauthCodes  OAuthAuthCode[]
+  oauthGrants OAuthGrant[]
 }
 
 /* ─────────────────────────── Catalogue ─────────────────────────── */
@@ -368,6 +370,8 @@ model ApiKey {
 
   createdBy Admin?              @relation(fields: [createdById], references: [id], onDelete: SetNull)
   idempotency IdempotencyRecord[]
+  /// Set when this key was minted by the OAuth flow (an MCP client connection) rather than created by hand.
+  oauthGrant OAuthGrant?
 }
 
 model IdempotencyRecord {
@@ -415,4 +419,61 @@ model AuditLog {
   @@index([entityType, entityId, createdAt(sort: Desc)])
   @@index([createdAt(sort: Desc)])
   @@index([actorType, actorId])
+}
+
+/* ─────────────────────────── OAuth 2.1 (MCP clients such as ChatGPT) ─────────────────────────── */
+
+/// A public OAuth client registered through /oauth/register (dynamic client registration).
+model OAuthClient {
+  /// The client_id handed to the client.
+  id           String   @id
+  name         String
+  /// Exact-match allowlist; only the host's own callback URLs are ever accepted.
+  redirectUris String[]
+  createdAt    DateTime @default(now())
+
+  codes  OAuthAuthCode[]
+  grants OAuthGrant[]
+}
+
+/// A single-use authorization code, bound to its PKCE challenge, redirect URI and resource.
+model OAuthAuthCode {
+  id            String    @id @default(cuid())
+  /// SHA-256 of the code. The code itself is never stored.
+  codeHash      String    @unique
+  clientId      String
+  adminId       String
+  redirectUri   String
+  codeChallenge String
+  resource      String
+  expiresAt     DateTime
+  usedAt        DateTime?
+  createdAt     DateTime  @default(now())
+
+  client OAuthClient @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  admin  Admin       @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
+}
+
+/// One approved connection between an admin and a client. Its access token lives in the linked
+/// ApiKey row (so rate limits, idempotency, audit and revocation all reuse the API-key machinery);
+/// the refresh token lives here. Both are stored only as hashes.
+model OAuthGrant {
+  id               String    @id @default(cuid())
+  clientId         String
+  adminId          String
+  apiKeyId         String    @unique
+  refreshHash      String    @unique
+  /// The previous refresh token. Presenting it again means it was stolen or replayed, so the grant is revoked.
+  prevRefreshHash  String?   @unique
+  accessExpiresAt  DateTime
+  refreshExpiresAt DateTime
+  createdAt        DateTime  @default(now())
+
+  client OAuthClient @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  admin  Admin       @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  apiKey ApiKey      @relation(fields: [apiKeyId], references: [id], onDelete: Cascade)
+
+  @@index([adminId])
 }
