@@ -5,7 +5,11 @@ export const createApiKey = (data: {
   rateLimitPerMinute: number; expiresAt: Date | null; createdById: string | null;
 }) => db.apiKey.create({ data });
 
-export const findApiKeyByHash = (keyHash: string) => db.apiKey.findUnique({ where: { keyHash } });
+export const findApiKeyByHash = (keyHash: string) =>
+  db.apiKey.findUnique({
+    where: { keyHash },
+    include: { oauthGrant: { select: { accessExpiresAt: true, admin: { select: { isActive: true } } } } },
+  });
 
 export const listApiKeys = () =>
   db.apiKey.findMany({

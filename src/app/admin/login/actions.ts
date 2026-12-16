@@ -3,6 +3,7 @@
 import { AuthError } from "next-auth";
 import { headers } from "next/headers";
 import { signIn } from "@/auth";
+import { safeLoginNext } from "@/lib/oauth";
 import { clientKey, rateLimit } from "@/lib/ratelimit";
 import { loginSchema } from "@/validators/admin";
 
@@ -17,7 +18,7 @@ export async function loginAction(_prev: LoginState, form: FormData): Promise<Lo
   if (!rl.allowed) return { error: "Too many sign-in attempts. Please wait a few minutes and try again." };
 
   try {
-    await signIn("credentials", { email: parsed.data.email, password: parsed.data.password, redirectTo: "/admin" });
+    await signIn("credentials", { email: parsed.data.email, password: parsed.data.password, redirectTo: safeLoginNext(form.get("next")) ?? "/admin" });
   } catch (error) {
     if (error instanceof AuthError) return { error: "Incorrect email or password, or the account is temporarily locked." };
     throw error; // the success redirect is thrown by Next and must pass through

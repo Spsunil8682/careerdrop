@@ -93,6 +93,7 @@ Dependencies point one way: validators → services → repositories → databas
 
 - [Architecture](docs/architecture.md)
 - [API reference](docs/api.md) and [OpenAPI spec](docs/openapi.json)
+- [MCP endpoint and OAuth](docs/mcp.md) (connect ChatGPT; Netlify only)
 - [Deployment](docs/deployment.md)
 - [Admin guide](docs/admin-setup.md)
 

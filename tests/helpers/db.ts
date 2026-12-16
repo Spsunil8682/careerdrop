@@ -8,7 +8,7 @@ export const admin: Actor = { type: "ADMIN", id: "admin-test", label: "admin@tes
 export async function resetDatabase() {
   await db.$executeRawUnsafe(
     `TRUNCATE TABLE "AuditLog","RateLimitBucket","IdempotencyRecord","ApiKey","JobReport","CommunityClick","ApplicationClick","JobView",
-     "JobApplicationMethod","JobSkill","Job","Skill","JobSource","Category","Company","PlatformSettings","Admin" RESTART IDENTITY CASCADE`,
+     "JobApplicationMethod","JobSkill","Job","Skill","JobSource","Category","Company","PlatformSettings","OAuthClient","Admin" RESTART IDENTITY CASCADE`,
   );
   await ensureReferenceData(db);
 }

@@ -8,7 +8,7 @@ import type { Actor } from "@/types/actor";
 
 export interface AdminSession { id: string; email: string; name: string | null; actor: Actor }
 
-async function currentAdmin(): Promise<AdminSession | null> {
+export async function currentAdmin(): Promise<AdminSession | null> {
   // Auth.js generates random values while building its config; marking this as request-time work
   // keeps it out of the build-time prerender, where random values are not allowed.
   await connection();

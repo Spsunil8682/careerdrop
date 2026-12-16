@@ -1,4 +1,6 @@
 // CareerDrop's draft-only MCP adapter. No credentials are stored here.
+// Authentication: OAuth 2.1 (MCP authorization spec) or a static API key. Either way the caller's
+// Bearer token is forwarded to the REST API, which validates it and its scopes on every call.
 // Override only for local testing (CAREERDROP_API_BASE=http://localhost:3000/api/v1).
 const BASE = process.env.CAREERDROP_API_BASE || 'https://careerdrop.netlify.app/api/v1';
 export const config = { path: '/api/v1/mcp' };
@@ -48,6 +50,9 @@ function valid(s, x) {
   return true;
 }
 
+// RFC 9728: tell the client where to find the protected resource metadata so it can start OAuth.
+function challenge(req) { return `Bearer resource_metadata="${new URL(req.url).origin}/.well-known/oauth-protected-resource", scope="jobs:read jobs:write"`; }
+function unauthorized(req,message='Bearer authentication required') { return json({error:message},401,{'WWW-Authenticate':challenge(req)}); }
 function json(value,status=200,extra={}) { return new Response(JSON.stringify(value),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store',...extra}}); }
 function toolResult(data, isError=false) {return {content:[{type:'text',text:JSON.stringify(data)}],isError};}
 class APIError extends Error {
@@ -85,6 +90,12 @@ async function checkDuplicate(auth,data) {
   if(!dupOK(d))throw new APIError('checkDuplicate',200,'Unexpected duplicate response. Draft creation blocked.');
   return d;
 }
+// Confirms the token is accepted before answering initialize/tools/list, so a client with an
+// invalid or expired token gets a 401 challenge (and re-authorizes) instead of a tool list.
+async function tokenAccepted(auth) {
+  try { await api(auth,'auth','/meta'); return true; }
+  catch(e) { return !(e instanceof APIError&&e.status===401); }
+}
 async function call(auth,name,args) {
   const tool=TOOLS.find(t=>t.name===name);
   if(!tool)return toolResult({error:'Unknown or non-permitted tool.'},true);
@@ -111,6 +122,7 @@ async function call(auth,name,args) {
       return toolResult({id:result.data.id,status:result.data.status,publicUrl:result.data.publicUrl??null});
     }
   }catch(e){
+    if(e instanceof APIError&&e.status===401)return {unauthorized:true};
     return toolResult(e instanceof APIError?{error:e.message,step:e.step,httpStatus:e.status}: {error:'Unexpected adapter failure. Do not assume success.'},true);
   }
 }
@@ -121,18 +133,22 @@ export default async function handler(req) {
   if(origin&&origin!==new URL(req.url).origin)return json({error:'Origin not allowed'},403);
   if(req.method!=='POST')return json({error:'POST required'},405,{Allow:'POST'});
   const auth=req.headers.get('authorization');
-  if(!auth||!/^Bearer [^\s]+$/i.test(auth))return json({error:'Bearer authentication required'},401,{'WWW-Authenticate':'Bearer'});
+  if(!auth||!/^Bearer [^\s]+$/i.test(auth))return unauthorized(req);
   if(!req.headers.get('content-type')?.includes('application/json'))return json({error:'JSON required'},415);
   let raw,msg;
   try{raw=await req.text();if(raw.length>100000)return json({error:'Request too large'},413);msg=JSON.parse(raw);}catch{return json({jsonrpc:'2.0',id:null,error:{code:-32700,message:'Parse error'}},400);}
   if(!isObject(msg)||msg.jsonrpc!=='2.0'||typeof msg.method!=='string')return json({jsonrpc:'2.0',id:null,error:{code:-32600,message:'Invalid Request'}},400);
   if(!has(msg,'id'))return new Response(null,{status:202,headers:{'Cache-Control':'no-store'}});
   const id=msg.id;
+  if((msg.method==='initialize'||msg.method==='tools/list')&&!(await tokenAccepted(auth)))return unauthorized(req,'Invalid or expired token');
   const output=result=>json({jsonrpc:'2.0',id,result});
   if(msg.method==='server/discover')return output({supportedVersions:supported,capabilities:{tools:{}},serverInfo:{name:'careerdrop-publisher',version:'0.2.0'}});
   if(msg.method==='initialize')return output({protocolVersion:supported.includes(msg.params?.protocolVersion)?msg.params.protocolVersion:'2025-11-25',capabilities:{tools:{}},serverInfo:{name:'careerdrop-publisher',version:'0.2.0'}});
   if(msg.method==='ping')return output({});
   if(msg.method==='tools/list')return output({tools:TOOLS});
-  if(msg.method==='tools/call')return output(await call(auth,msg.params?.name,msg.params?.arguments??{}));
+  if(msg.method==='tools/call'){
+    const r=await call(auth,msg.params?.name,msg.params?.arguments??{});
+    return r?.unauthorized?unauthorized(req,'Invalid or expired token'):output(r);
+  }
   return json({jsonrpc:'2.0',id,error:{code:-32601,message:'Method not found'}});
 }
