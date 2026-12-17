@@ -7,6 +7,7 @@ import { toPublicJob } from "@/lib/job-dto";
 import * as jobs from "@/services/job.service";
 import * as catalog from "@/services/catalog.service";
 import * as reports from "@/services/report.service";
+import * as telegram from "@/services/telegram.service";
 import * as keys from "@/services/apikey.service";
 import * as jobRepo from "@/repositories/job.repository";
 import { REPORT_STATUSES } from "@/config/options";
@@ -131,6 +132,27 @@ export async function socialPostsAction(jobId: string): Promise<ActionResult<{ l
     if (!row) throw new AppError("NOT_FOUND", "Job not found.");
     const posts = buildSocialPosts(toPublicJob(row), jobs.jobUrl(row.slug));
     return { data: posts };
+  });
+}
+
+/** Posts (or re-posts) a published job to the Telegram channel. */
+export async function postToTelegramAction(jobId: string): Promise<ActionResult> {
+  return guarded(async (admin) => {
+    const row = await jobRepo.findByIdFull(id.parse(jobId));
+    if (!row) throw new AppError("NOT_FOUND", "Job not found.");
+    if (row.status !== "PUBLISHED") throw new AppError("INVALID_STATE", "Only published jobs can be posted to Telegram.");
+    const result = await telegram.announceJob(row, { actor: admin.actor }, { force: true });
+    if (result.status === "posted") return { message: "Posted to Telegram" };
+    throw new AppError("BAD_REQUEST", result.status === "failed" ? result.error : result.reason);
+  });
+}
+
+/** Sends a test message to the channel so setup can be confirmed. */
+export async function telegramTestAction(): Promise<ActionResult> {
+  return guarded(async () => {
+    const result = await telegram.sendTelegramTest();
+    if (!result.ok) throw new AppError("BAD_REQUEST", result.error);
+    return { message: "Test message sent. Check your Telegram channel." };
   });
 }
 

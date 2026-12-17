@@ -67,3 +67,25 @@ export function buildSocialPosts(job: SocialJob, url: string): SocialPosts {
     ),
   };
 }
+
+/** Escapes the three characters Telegram's HTML parse mode treats as markup. */
+export const escapeTelegramHtml = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/**
+ * The message posted to the Telegram channel when a job is published. Uses only what the job page
+ * already shows publicly (never recruiter email or phone) and ends with the CareerDrop link.
+ */
+export function buildTelegramChannelPost(job: SocialJob, url: string): string {
+  const f = facts(job);
+  const e = escapeTelegramHtml;
+  return lines(
+    `<b>${e(job.title)}</b>`,
+    `🏢 ${e(job.company.name)}`,
+    `📍 ${e(f.place)}`,
+    f.experience ? `💼 ${e(f.experience)}` : null,
+    f.salary ? `💰 ${e(f.salary)}` : null,
+    f.skills.length ? `🛠 ${e(f.skills.join(", "))}` : null,
+    "",
+    `👉 <a href="${e(url)}">View details and apply</a>`,
+  );
+}

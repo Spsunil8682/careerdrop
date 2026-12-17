@@ -8,7 +8,7 @@ const LABELS = [["linkedin", "LinkedIn"], ["whatsapp", "WhatsApp"], ["telegram",
 export function SocialPostsCard({ posts }: { posts: SocialPosts }) {
   return (
     <Card>
-      <CardHeader><CardTitle>Share this job</CardTitle><CardDescription>Copy and paste into each platform. CareerDrop doesn&apos;t post for you.</CardDescription></CardHeader>
+      <CardHeader><CardTitle>Share this job</CardTitle><CardDescription>Copy and paste into LinkedIn and WhatsApp. Telegram can post automatically (see above).</CardDescription></CardHeader>
       <CardContent className="grid gap-4 lg:grid-cols-3">
         {LABELS.map(([key, label]) => (
           <div key={key} className="flex flex-col gap-2">
