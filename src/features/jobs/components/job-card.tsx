@@ -17,7 +17,7 @@ export function JobCard({ job, className }: { job: PublicJob; className?: string
   const extraSkills = job.skills.length - MAX_SKILLS;
   const href = `/jobs/${job.slug}`;
   return (
-    <article className={cn("group relative flex flex-col gap-4 rounded-2xl border bg-card p-4 transition-colors hover:border-brand/60 sm:p-5", className)}>
+    <article className={cn("group relative flex min-w-0 flex-col gap-4 rounded-2xl border bg-card p-4 transition-colors hover:border-brand/60 sm:p-5", className)}>
       <div className="flex items-start gap-3">
         <CompanyLogo name={job.company.name} logoUrl={job.company.logoUrl} />
         <div className="min-w-0 flex-1">
@@ -88,7 +88,7 @@ export function JobCardSkeleton() {
 
 export function JobListSkeleton({ count = 6 }: { count?: number }) {
   return (
-    <div role="status" aria-label="Loading jobs" className="grid gap-4 md:grid-cols-2">
+    <div role="status" aria-label="Loading jobs" className="grid grid-cols-1 gap-4 md:grid-cols-2">
       {Array.from({ length: count }, (_, i) => <JobCardSkeleton key={i} />)}
     </div>
   );

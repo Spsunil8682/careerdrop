@@ -14,7 +14,7 @@ async function Who() {
   return (
     <div className="flex items-center gap-2">
       <span className="hidden text-sm text-muted-foreground sm:inline">{admin.email}</span>
-      <form action={signOutAction}><Button type="submit" variant="outline" size="sm"><LogOutIcon /> Sign out</Button></form>
+      <form action={signOutAction}><Button type="submit" variant="outline" size="sm" aria-label="Sign out"><LogOutIcon /><span className="hidden sm:inline">Sign out</span></Button></form>
     </div>
   );
 }
@@ -23,9 +23,9 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
     <div className="flex min-h-screen flex-col">
       <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b bg-background px-4">
-        <div className="flex items-center gap-3"><Link href="/admin"><Logo /></Link><span className="rounded-md bg-muted px-2 py-0.5 text-xs font-medium">Admin</span></div>
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3"><Link href="/admin"><Logo /></Link><span className="rounded-md bg-muted px-2 py-0.5 text-xs font-medium">Admin</span></div>
         <div className="flex items-center gap-2">
-          <Link href="/" target="_blank" className="text-sm text-muted-foreground hover:text-foreground">View site</Link>
+          <Link href="/" target="_blank" className="hidden text-sm text-muted-foreground hover:text-foreground sm:inline">View site</Link>
           <ThemeToggle />
           <Suspense fallback={null}><Who /></Suspense>
         </div>

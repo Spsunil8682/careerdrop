@@ -10,7 +10,7 @@ export async function SiteFooter() {
   const categories = (await getCategoriesWithCounts()).filter((c) => c.slug !== "internships" && c.slug !== "fresher-jobs").slice(0, 8);
   return (
     <footer className="mt-20 border-t bg-muted/40">
-      <div className="mx-auto grid w-full max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+      <div className="mx-auto grid grid-cols-1 w-full max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div className="space-y-4">
           <Logo />
           <p className="text-sm font-medium">{SITE.tagline}</p>

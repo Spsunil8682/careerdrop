@@ -16,12 +16,12 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
     <>
       <JsonLd data={breadcrumbJsonLd(all.map((c) => ({ name: c.name, url: absoluteUrl(c.href) })))} />
       <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
-        <ol className="flex flex-wrap items-center gap-1">
+        <ol className="flex items-center gap-1 overflow-hidden">
           {all.map((c, i) => (
-            <li key={c.href} className="flex items-center gap-1">
-              {i > 0 && <ChevronRightIcon className="size-3.5" aria-hidden="true" />}
+            <li key={c.href} className={i === all.length - 1 ? "flex min-w-0 items-center gap-1" : "flex shrink-0 items-center gap-1"}>
+              {i > 0 && <ChevronRightIcon className="size-3.5 shrink-0" aria-hidden="true" />}
               {i === all.length - 1 ? (
-                <span aria-current="page" className="font-medium text-foreground">{c.name}</span>
+                <span aria-current="page" className="truncate font-medium text-foreground">{c.name}</span>
               ) : (
                 <Link href={c.href} className="hover:text-foreground hover:underline">{c.name}</Link>
               )}

@@ -54,12 +54,12 @@ async function Dashboard({ searchParams }: { searchParams: Search }) {
           {RANGE_PRESETS.map((p) => (
             <Link key={p.value} href={`/admin?range=${p.value}`} aria-current={range.preset === p.value ? "true" : undefined} className={cn(buttonVariants({ variant: range.preset === p.value ? "default" : "outline", size: "sm" }))}>{p.label}</Link>
           ))}
-          <form className="flex items-center gap-1.5" action="/admin">
+          <form className="flex w-full flex-wrap items-center gap-1.5 sm:w-auto sm:flex-nowrap" action="/admin">
             <label className="sr-only" htmlFor="from">From</label>
-            <input id="from" name="from" type="date" defaultValue={first} max={last} className="h-7 rounded-lg border bg-background px-2 text-xs" />
+            <input id="from" name="from" type="date" defaultValue={first} max={last} className="h-7 min-w-0 flex-1 rounded-lg border bg-background px-2 text-xs sm:flex-none" />
             <span aria-hidden="true">–</span>
             <label className="sr-only" htmlFor="to">To</label>
-            <input id="to" name="to" type="date" defaultValue={last} className="h-7 rounded-lg border bg-background px-2 text-xs" />
+            <input id="to" name="to" type="date" defaultValue={last} className="h-7 min-w-0 flex-1 rounded-lg border bg-background px-2 text-xs sm:flex-none" />
             <button type="submit" className={buttonVariants({ variant: "outline", size: "sm" })}>Apply</button>
           </form>
           <Link href="/admin/jobs/new" className={buttonVariants({ size: "sm" })}><PlusIcon /> New job</Link>
@@ -80,14 +80,14 @@ async function Dashboard({ searchParams }: { searchParams: Search }) {
         <StatCard label="Telegram clicks" value={d.totals.telegram} />
       </section>
 
-      <section className="grid gap-4 lg:grid-cols-2" aria-label="Charts">
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-2" aria-label="Charts">
         <DailyAreaChart title="Daily job views" data={d.series.views} />
         <DailyAreaChart title="Application clicks" data={d.series.applicationClicks} color="#3b6fd4" />
         <DailyBarChart title="Jobs published per day" data={d.series.published} />
         <CommunityChart data={d.series.community} />
       </section>
 
-      <section className="grid gap-4 lg:grid-cols-3" aria-label="Rankings">
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-3" aria-label="Rankings">
         <Ranking title="Most viewed jobs" empty="No views in this period." rows={d.topJobs.map((j) => ({ label: `${j.title} · ${j.company.name}`, href: `/admin/jobs/${j.id}`, value: j.views }))} />
         <Ranking title="Popular categories" empty="No views in this period." rows={d.categories.map((c) => ({ label: c.name, value: c.views }))} />
         <Ranking title="Top job sources" empty="No apply clicks or new jobs in this period." rows={d.sources.map((s) => ({ label: `${s.name} (${s.jobs} jobs)`, value: s.clicks }))} />

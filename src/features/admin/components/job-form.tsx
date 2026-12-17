@@ -100,7 +100,7 @@ export function JobForm({ jobId, initial = EMPTY_JOB, categories, sources, statu
 
       <Card>
         <CardHeader><CardTitle>Basics</CardTitle></CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-2">
+        <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Job title" htmlFor="title" error={err("title")} className="sm:col-span-2"><Input id="title" {...register("title")} aria-invalid={!!err("title")} aria-describedby={err("title") ? "title-error" : undefined} /></Field>
           <Field label="Company" htmlFor="companyName" error={err("companyName")}><Input id="companyName" {...register("companyName")} aria-invalid={!!err("companyName")} /></Field>
           <Field label="Category" htmlFor="categorySlug" error={err("categorySlug")} hint="Required to publish."><NativeSelect id="categorySlug" {...register("categorySlug")}><option value="">None</option>{categories.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}</NativeSelect></Field>
@@ -113,7 +113,7 @@ export function JobForm({ jobId, initial = EMPTY_JOB, categories, sources, statu
 
       <Card>
         <CardHeader><CardTitle>Location, experience and salary</CardTitle><CardDescription>Leave anything unknown blank. Nothing is guessed.</CardDescription></CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-4">
+        <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-4">
           <Field label="Location (as shown)" htmlFor="location" error={err("location")} className="sm:col-span-4"><Input id="location" placeholder="Bengaluru, Karnataka (Hybrid)" {...register("location")} /></Field>
           <Field label="City" htmlFor="city" error={err("city")}><Input id="city" {...register("city")} /></Field>
           <Field label="State" htmlFor="state" error={err("state")}><Input id="state" {...register("state")} /></Field>
@@ -133,7 +133,7 @@ export function JobForm({ jobId, initial = EMPTY_JOB, categories, sources, statu
         <CardHeader><CardTitle>Description</CardTitle></CardHeader>
         <CardContent className="space-y-4">
           <Field label="Job description" htmlFor="description" error={err("description")} hint="At least 80 characters to publish. Separate paragraphs with a blank line."><Textarea id="description" rows={9} {...register("description")} /></Field>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Responsibilities" htmlFor="responsibilities" error={err("responsibilities")} hint="One per line."><Textarea id="responsibilities" rows={6} {...register("responsibilities")} /></Field>
             <Field label="Qualifications" htmlFor="qualifications" error={err("qualifications")} hint="One per line."><Textarea id="qualifications" rows={6} {...register("qualifications")} /></Field>
           </div>
@@ -143,7 +143,7 @@ export function JobForm({ jobId, initial = EMPTY_JOB, categories, sources, statu
 
       <Card>
         <CardHeader><CardTitle>Source</CardTitle><CardDescription>Where the job was found, for attribution.</CardDescription></CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-2">
+        <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Source" htmlFor="sourceSlug" error={err("sourceSlug")}><NativeSelect id="sourceSlug" {...register("sourceSlug")}><option value="">Unknown</option>{sources.map((s) => <option key={s.slug} value={s.slug}>{s.name}</option>)}</NativeSelect></Field>
           <Field label="Original posting URL" htmlFor="sourceUrl" error={err("sourceUrl")} hint="Used to detect duplicates."><Input id="sourceUrl" type="url" placeholder="https://" {...register("sourceUrl")} /></Field>
           <Field label="Originally posted on" htmlFor="originalPostedAt" error={err("originalPostedAt")} hint="Only if known."><Input id="originalPostedAt" type="date" {...register("originalPostedAt")} /></Field>
@@ -160,7 +160,7 @@ export function JobForm({ jobId, initial = EMPTY_JOB, categories, sources, statu
             return (
               <fieldset key={field.id} className="space-y-3 rounded-xl border p-4">
                 <legend className="px-1 text-sm font-medium">Method {i + 1}</legend>
-                <div className="grid gap-3 sm:grid-cols-[12rem_1fr]">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-[12rem_1fr]">
                   <Field label="Type" htmlFor={`m-type-${i}`}><NativeSelect id={`m-type-${i}`} {...register(`methods.${i}.type`)}><option value="EXTERNAL_LINK">External link</option><option value="EMAIL">Recruiter email</option><option value="PHONE">Phone / WhatsApp</option></NativeSelect></Field>
                   {t === "EXTERNAL_LINK" && <Field label="Application URL" htmlFor={`m-url-${i}`} error={e("url")} hint="Company careers page, LinkedIn, Naukri, Indeed…"><Input id={`m-url-${i}`} type="url" placeholder="https://" {...register(`methods.${i}.url`)} /></Field>}
                   {t === "EMAIL" && <Field label="Recruiter email" htmlFor={`m-email-${i}`} error={e("email")}><Input id={`m-email-${i}`} type="email" {...register(`methods.${i}.email`)} /></Field>}
@@ -185,7 +185,7 @@ export function JobForm({ jobId, initial = EMPTY_JOB, categories, sources, statu
 
       <Card>
         <CardHeader><CardTitle>Search appearance and featuring</CardTitle></CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-2">
+        <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="SEO title" htmlFor="seoTitle" error={err("seoTitle")} hint="Optional. Up to 70 characters. Generated if blank."><Input id="seoTitle" maxLength={70} {...register("seoTitle")} /></Field>
           <Field label="SEO description" htmlFor="seoDescription" error={err("seoDescription")} hint="Optional. Up to 160 characters."><Input id="seoDescription" maxLength={160} {...register("seoDescription")} /></Field>
           <label className="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" className="size-4 accent-brand" {...register("isFeatured")} /> Feature this job on the home page</label>

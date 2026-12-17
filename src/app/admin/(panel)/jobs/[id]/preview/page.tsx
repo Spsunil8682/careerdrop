@@ -29,7 +29,7 @@ async function Content({ params }: { params: PageProps<"/admin/jobs/[id]/preview
         <Link href={`/admin/jobs/${id}`} className="text-sm underline">Back to editing</Link>
       </div>
       <Alert><AlertDescription>This is what visitors see (status: {row.status.toLowerCase()}). {hidden > 0 && <strong>{hidden} contact method{hidden === 1 ? " is" : "s are"} hidden because not confirmed as shared publicly. </strong>}Search-result rich data: {eligibility.eligible ? "eligible" : `not eligible (${eligibility.reason})`}.</AlertDescription></Alert>
-      <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_22rem]">
         <div className="space-y-5">
           <JobCard job={job} />
           <div className="rounded-2xl border bg-card p-5">

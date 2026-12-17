@@ -50,7 +50,7 @@ async function List({ searchParams }: { searchParams: PageProps<"/admin/jobs">["
         </div>
       </div>
 
-      <form role="search" className="grid gap-2 sm:grid-cols-2 lg:grid-cols-[1fr_9rem_11rem_9rem_auto]">
+      <form role="search" className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-[1fr_9rem_11rem_9rem_auto]">
         <div className="relative sm:col-span-2 lg:col-span-1">
           <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <Input name="q" defaultValue={q} placeholder="Search title or company" aria-label="Search jobs" className="pl-9" />

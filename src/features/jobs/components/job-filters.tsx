@@ -30,7 +30,7 @@ function CheckGroup<T extends string>({ legend, options, selected, onChange, scr
   return (
     <fieldset className="space-y-2">
       <legend className="mb-1 text-sm font-semibold">{legend}</legend>
-      <div className={scroll ? "max-h-48 space-y-1.5 overflow-y-auto pr-1" : "space-y-1.5"}>
+      <div className={scroll ? "space-y-1.5 lg:max-h-48 lg:overflow-y-auto lg:pr-1" : "space-y-1.5"}>
         {options.map((o) => (
           <label key={o.value} className="flex cursor-pointer items-center gap-2 text-sm">
             <input type="checkbox" className="size-4 rounded border-input accent-brand" checked={selected.includes(o.value)} onChange={() => onChange(toggle(selected, o.value))} />

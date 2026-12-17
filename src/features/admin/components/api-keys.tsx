@@ -74,7 +74,7 @@ export function ApiKeyManager({ keys }: { keys: ApiKeyRow[] }) {
                 <label key={s} className="flex items-center gap-2 text-sm"><input type="checkbox" className="size-4 accent-brand" checked={scopes.includes(s)} onChange={() => setScopes((cur) => (cur.includes(s) ? cur.filter((x) => x !== s) : [...cur, s]))} /> {API_SCOPE_LABELS[s]} <code className="text-xs text-muted-foreground">{s}</code></label>
               ))}
             </fieldset>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-1.5"><Label htmlFor="k-rate">Requests per minute</Label><Input id="k-rate" name="rate" type="number" min={1} max={600} defaultValue={60} /></div>
               <div className="space-y-1.5"><Label htmlFor="k-days">Expires after (days)</Label><Input id="k-days" name="days" type="number" min={1} max={730} placeholder="Never" /></div>
             </div>
