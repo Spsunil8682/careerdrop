@@ -76,7 +76,7 @@ async function Related({ slug }: { slug: string }) {
   return (
     <section aria-labelledby="related-heading" className="space-y-4">
       <h2 id="related-heading" className="text-xl font-semibold">Related jobs</h2>
-      <div className="grid gap-4 md:grid-cols-2">{related.map((j) => <JobCard key={j.id} job={j} />)}</div>
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">{related.map((j) => <JobCard key={j.id} job={j} />)}</div>
     </section>
   );
 }
@@ -131,7 +131,7 @@ async function JobContent({ params }: { params: PageProps<"/jobs/[slug]">["param
           </div>
         )}
 
-        <div className="grid gap-8 lg:grid-cols-[1fr_22rem] lg:items-start">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_22rem] lg:items-start">
           <article className="min-w-0 space-y-8">
             <header className="space-y-5 rounded-2xl border bg-card p-5 sm:p-6">
               <div className="flex items-start gap-4">
@@ -150,7 +150,7 @@ async function JobContent({ params }: { params: PageProps<"/jobs/[slug]">["param
                 {job.isDemo && <Badge variant="destructive">Demo job</Badge>}
                 {job.isFeatured && <Badge className="bg-brand-soft text-brand-ink">Featured</Badge>}
               </div>
-              <dl className="grid gap-4 border-t pt-5 sm:grid-cols-2">
+              <dl className="grid grid-cols-1 gap-4 border-t pt-5 sm:grid-cols-2">
                 {job.location && <Fact icon={<MapPinIcon />} label="Location">{job.location}</Fact>}
                 {job.experienceText && <Fact icon={<BriefcaseBusinessIcon />} label="Experience">{job.experienceText}</Fact>}
                 {job.salaryText && <Fact icon={<BadgeIndianRupeeIcon />} label="Salary">{job.salaryText}</Fact>}

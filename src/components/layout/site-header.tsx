@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CommunityButtons, hasCommunity } from "@/features/community/components/community-buttons";
 import { buttonVariants } from "@/components/ui/button";
 import { MAIN_NAV } from "@/config/site";
+import { cn } from "@/lib/utils";
 import { Logo } from "./logo";
 import { MobileNav } from "./mobile-nav";
 import { ThemeToggle } from "./theme-toggle";
@@ -26,7 +27,7 @@ export async function SiteHeader() {
         </nav>
         <div className="ml-auto flex items-center gap-1">
           <ThemeToggle />
-          <Link href="/jobs" className={buttonVariants({ size: "default", className: "hidden sm:inline-flex" })}>
+          <Link href="/jobs" className={cn(buttonVariants(), "hidden sm:inline-flex")}>
             Find jobs
           </Link>
           <MobileNav links={MAIN_NAV} communityHref={community ? "/community" : null} footer={<CommunityButtons placement="nav" stacked />} />

@@ -30,7 +30,7 @@ export async function JobsView({ searchParams, basePath, preset = {}, lockedKeys
   const to = Math.min(result.page * result.pageSize, result.total);
 
   return (
-    <div className="group/jobs grid gap-6 lg:grid-cols-[18rem_1fr] lg:items-start">
+    <div className="group/jobs grid grid-cols-1 gap-6 lg:grid-cols-[18rem_1fr] lg:items-start">
       {/* Filtered and paginated views duplicate the base page, so keep them out of search results. */}
       {refined && <meta name="robots" content="noindex,follow" />}
       <div className="lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto">
@@ -47,7 +47,7 @@ export async function JobsView({ searchParams, basePath, preset = {}, lockedKeys
             action={refined ? <Link href={basePath} className={buttonVariants({ variant: "outline" })}>Clear filters</Link> : undefined}
           />
         ) : (
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {result.items.map((job) => <JobCard key={job.id} job={job} />)}
           </div>
         )}
@@ -60,7 +60,7 @@ export async function JobsView({ searchParams, basePath, preset = {}, lockedKeys
 
 export function JobsViewFallback() {
   return (
-    <div className="grid gap-6 lg:grid-cols-[18rem_1fr]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[18rem_1fr]">
       <div className="hidden h-96 animate-pulse rounded-2xl border bg-card lg:block" aria-hidden="true" />
       <JobListSkeleton />
     </div>
