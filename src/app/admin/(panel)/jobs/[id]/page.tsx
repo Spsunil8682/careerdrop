@@ -11,12 +11,13 @@ import { AuditList } from "@/features/admin/components/audit-list";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireAdmin } from "@/lib/admin-guard";
 import { toPublicJob } from "@/lib/job-dto";
-import { buildSocialPosts } from "@/lib/social";
+import { buildSocialPosts, telegramJoinUrl } from "@/lib/social";
 import * as audit from "@/repositories/audit.repository";
 import * as catalog from "@/repositories/catalog.repository";
 import * as jobRepo from "@/repositories/job.repository";
 import { jobUrl } from "@/services/job.service";
 import { isTelegramConfigured, telegramChannel } from "@/services/telegram.service";
+import { getCommunityLinks } from "@/services/public-jobs";
 
 export const metadata: Metadata = { title: "Edit job" };
 
@@ -26,7 +27,8 @@ async function Content({ params }: { params: PageProps<"/admin/jobs/[id]">["para
   const job = await jobRepo.findByIdFull(id);
   if (!job) notFound();
   const [categories, sources, history] = await Promise.all([catalog.listCategories(true), catalog.listSources(true), audit.listAudit({ entityType: "Job", entityId: id, take: 30 })]);
-  const posts = job.status === "PUBLISHED" ? buildSocialPosts(toPublicJob(job), jobUrl(job.slug)) : null;
+  const joinUrl = telegramJoinUrl((await getCommunityLinks()).telegram, telegramChannel());
+  const posts = job.status === "PUBLISHED" ? buildSocialPosts(toPublicJob(job), jobUrl(job.slug), joinUrl) : null;
 
   const lastTelegram = history.find((h) => h.action === "telegram.posted" || h.action === "telegram.failed");
   const telegram: TelegramJobStatus | null = lastTelegram

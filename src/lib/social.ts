@@ -24,8 +24,18 @@ function facts(job: SocialJob) {
 /** Joins lines, dropping `null` (a fact we don't know). `""` is kept as a blank line. */
 const lines = (...items: (string | null)[]) => items.filter((l): l is string => l !== null).join("\n");
 
+/**
+ * The public join link for the Telegram channel: the admin's Community setting, else the channel
+ * handle used for auto-posting (`@name` becomes `https://t.me/name`). Private numeric ids have no link.
+ */
+export function telegramJoinUrl(setting: string | null | undefined, chatId: string | null | undefined): string | null {
+  if (setting) return setting;
+  const handle = chatId?.match(/^@([A-Za-z0-9_]{5,})$/)?.[1];
+  return handle ? `https://t.me/${handle}` : null;
+}
+
 /** Ready-to-copy announcement text. Only states what is known; missing facts are left out. */
-export function buildSocialPosts(job: SocialJob, url: string): SocialPosts {
+export function buildSocialPosts(job: SocialJob, url: string, telegramUrl?: string | null): SocialPosts {
   const f = facts(job);
   const skills = f.skills.join(", ");
   const tags = ["#hiring", "#jobs", "#techjobs", job.category ? hashtag(job.category.name) : null, ...f.skills.slice(0, 3).map(hashtag)]
@@ -42,6 +52,7 @@ export function buildSocialPosts(job: SocialJob, url: string): SocialPosts {
       skills ? `🛠 Key skills: ${skills}` : null,
       "",
       `Full details and how to apply: ${url}`,
+      telegramUrl ? `Get instant job alerts on Telegram: ${telegramUrl}` : null,
       "",
       tags,
     ),
