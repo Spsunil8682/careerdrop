@@ -15,6 +15,7 @@ import type { Actor } from "@/types/actor";
 import { SYSTEM_ACTOR } from "@/types/actor";
 import type { ApplicationMethodInput, JobPatch, JobPayload } from "@/validators/job";
 import { findDuplicates, type DuplicateMatch } from "./duplicate.service";
+import { announceJob } from "./telegram.service";
 
 export interface JobContext {
   actor: Actor;
@@ -313,6 +314,9 @@ async function persist(
   }
 }
 
+/** Tells the Telegram channel about a newly published job. Never throws and never blocks publishing. */
+const announce = (job: jobs.JobFullRow, ctx: JobContext) => announceJob(job, { actor: ctx.actor, requestId: ctx.requestId });
+
 function afterWrite(job: { slug: string }, previousSlug?: string) {
   invalidate(TAGS.jobs, TAGS.job(job.slug), TAGS.catalog, ...(previousSlug ? [TAGS.job(previousSlug)] : []));
 }
@@ -351,6 +355,7 @@ export async function createJob(payload: JobPayload, ctx: JobContext, opts: Save
     summary: `Created "${state.title}" at ${state.company.name}${opts.publish ? " and published it" : " as a draft"}`,
   });
   afterWrite(job);
+  if (job.status === "PUBLISHED") await announce(job, ctx);
   return job;
 }
 
@@ -381,6 +386,7 @@ export async function updateJob(id: string, patch: JobPatch, ctx: JobContext, op
     metadata: { changedFields: changed },
   });
   afterWrite(job);
+  if (existing.status !== "PUBLISHED" && job.status === "PUBLISHED") await announce(job, ctx);
   return job;
 }
 
@@ -430,6 +436,7 @@ export async function publishJob(id: string, ctx: JobContext) {
     "job.published",
     `Published "${job.title}"`,
   );
+  await announce(updated, ctx);
   return { job: updated, changed: true };
 }
 

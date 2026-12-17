@@ -30,7 +30,7 @@ export default defineConfig({
           fileParallelism: false,
           testTimeout: 30_000,
           hookTimeout: 60_000,
-          env: { DATABASE_URL: testDb, TEST_DATABASE_URL: testDb, AUTH_SECRET: "test-secret-test-secret-test-secret", NEXT_PUBLIC_SITE_URL: "https://careerdrop.test" },
+          env: { DATABASE_URL: testDb, TEST_DATABASE_URL: testDb, AUTH_SECRET: "test-secret-test-secret-test-secret", NEXT_PUBLIC_SITE_URL: "https://careerdrop.test", TELEGRAM_BOT_TOKEN: "", TELEGRAM_CHAT_ID: "" },
         },
       },
     ],

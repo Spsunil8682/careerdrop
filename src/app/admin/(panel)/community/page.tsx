@@ -1,15 +1,22 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { TelegramSetupCard } from "@/features/admin/components/telegram-card";
 import { CommunityForm } from "@/features/admin/components/catalog-forms";
 import { requireAdmin } from "@/lib/admin-guard";
 import { getSettings } from "@/repositories/settings.repository";
+import { isTelegramConfigured, telegramChannel } from "@/services/telegram.service";
 
 export const metadata: Metadata = { title: "Community links" };
 
 async function Content() {
   await requireAdmin();
   const s = await getSettings();
-  return <CommunityForm initial={{ whatsapp: s.whatsappChannelUrl ?? "", telegram: s.telegramChannelUrl ?? "", email: s.contactEmail ?? "" }} />;
+  return (
+    <div className="space-y-5">
+      <CommunityForm initial={{ whatsapp: s.whatsappChannelUrl ?? "", telegram: s.telegramChannelUrl ?? "", email: s.contactEmail ?? "" }} />
+      <TelegramSetupCard configured={isTelegramConfigured()} channel={telegramChannel()} />
+    </div>
+  );
 }
 
 export default function Page() {

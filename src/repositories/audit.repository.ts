@@ -28,15 +28,15 @@ export function writeAudit(entry: AuditEntry, c: Db = db) {
   });
 }
 
-export function listAudit(filter: { entityType?: string; entityId?: string; take?: number; skip?: number }) {
+export function listAudit(filter: { entityType?: string; entityId?: string; action?: string; take?: number; skip?: number }) {
   return db.auditLog.findMany({
-    where: { entityType: filter.entityType, entityId: filter.entityId },
+    where: { entityType: filter.entityType, entityId: filter.entityId, action: filter.action },
     orderBy: { createdAt: "desc" },
     take: filter.take ?? 50,
     skip: filter.skip ?? 0,
   });
 }
 
-export function countAudit(filter: { entityType?: string; entityId?: string }) {
+export function countAudit(filter: { entityType?: string; entityId?: string; action?: string }) {
   return db.auditLog.count({ where: filter });
 }

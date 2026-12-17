@@ -30,6 +30,7 @@ DATABASE_URL="<direct url>" npm run db:deploy
 | `AUTH_SECRET` | `openssl rand -base64 32` |
 | `NEXT_PUBLIC_SITE_URL` | Your public origin, for example `https://careerdrop.example`, with no trailing slash |
 | `CRON_SECRET` | A long random string. Vercel sends it as `Authorization: Bearer …` to the cron route |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Optional. Post published jobs to a Telegram channel. See [telegram.md](./telegram.md) |
 
 Do **not** set `SEED_DEMO_JOBS` in production. The seed refuses to add demo jobs when `NODE_ENV=production` unless `SEED_ALLOW_PRODUCTION=true`.
 
