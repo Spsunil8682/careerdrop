@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { PublicJob } from "@/lib/job-dto";
-import { buildSocialPosts } from "@/lib/social";
+import { buildSocialPosts, telegramJoinUrl } from "@/lib/social";
 
 const job = {
   title: "Frontend Developer",
@@ -37,4 +37,17 @@ describe("buildSocialPosts", () => {
     }
   });
   it("describes remote jobs as remote", () => expect(buildSocialPosts({ ...job, workMode: "REMOTE", location: null, city: null }, url).telegram).toContain("Location: Remote"));
+
+  it("adds the Telegram join link to the LinkedIn post only when one is known", () => {
+    expect(posts.linkedin).not.toContain("Telegram");
+    const withLink = buildSocialPosts(job, url, "https://t.me/example_channel");
+    expect(withLink.linkedin).toContain("Get instant job alerts on Telegram: https://t.me/example_channel");
+    expect(withLink.whatsapp).not.toContain("t.me");
+  });
+  it("derives the join link from the setting, else a public @handle", () => {
+    expect(telegramJoinUrl("https://t.me/set_in_admin", "@other_channel")).toBe("https://t.me/set_in_admin");
+    expect(telegramJoinUrl(null, "@example_channel")).toBe("https://t.me/example_channel");
+    expect(telegramJoinUrl(null, "-1001234567890")).toBeNull();
+    expect(telegramJoinUrl(null, null)).toBeNull();
+  });
 });
