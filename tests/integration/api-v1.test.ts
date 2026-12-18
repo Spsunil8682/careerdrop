@@ -1,3 +1,4 @@
+import { POST as submitInterview } from "@/app/api/v1/interviews/route";
 import { beforeEach, describe, expect, it } from "vitest";
 import { POST as bulkPost } from "@/app/api/v1/jobs/bulk/route";
 import { POST as checkDuplicate } from "@/app/api/v1/jobs/check-duplicate/route";
@@ -357,8 +358,25 @@ describe("audit and OpenAPI", () => {
     const spec = buildOpenApiSpec("https://careerdrop.test") as { openapi: string; paths: Record<string, Record<string, { operationId: string; description: string }>> };
     expect(spec.openapi).toBe("3.1.0");
     const ops = Object.values(spec.paths).flatMap((p) => Object.values(p));
-    expect(ops.map((o) => o.operationId).sort()).toEqual(["bulkCreateJobs", "checkDuplicate", "createJob", "expireJob", "getJob", "getMeta", "listJobs", "publishJob", "updateJob"]);
+    expect(ops.map((o) => o.operationId).sort()).toEqual(["bulkCreateJobs", "checkDuplicate", "createJob", "expireJob", "getJob", "getMeta", "listJobs", "publishJob", "submitInterview", "updateJob"]);
     // GPT Actions rejects descriptions over 300 characters.
     for (const o of ops) expect(o.description.length).toBeLessThanOrEqual(300);
   });
+});
+
+it("accepts only pending interviews and safely replays submissions", async () => {
+  const key = await makeKey(["jobs:write"]);
+  const path = "/api/v1/interviews";
+  const input = { companyName: "Example", role: "Developer", total: 3, author: "Private" };
+  expect((await submitInterview(req("POST", path, null, input))).status).toBe(401);
+  expect((await submitInterview(req("POST", path, await makeKey(["jobs:read"]), input))).status).toBe(403);
+  expect((await submitInterview(req("POST", path, key, { ...input, status: "APPROVED" }))).status).toBe(422);
+  const send = () => submitInterview(req("POST", path, key, input, { "Idempotency-Key": "interview-test-001" }));
+  const response = await send();
+  expect(response.status).toBe(201);
+  const result = await response.json();
+  expect(result).toEqual({ data: { id: expect.any(String), status: "PENDING" } });
+  expect(await (await send()).json()).toEqual(result);
+  expect(await db.interview.count()).toBe(1);
+  expect(await db.interview.findFirst()).toMatchObject({ anonymous: true, author: null, rounds: [] });
 });

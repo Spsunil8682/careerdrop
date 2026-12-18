@@ -11,6 +11,7 @@ The supplied CareerDrop v1.0.0 OpenAPI spec documents REST endpoints, not an MCP
 
 ## Behavior
 
+- submitInterview → POST /api/v1/interviews for pending admin review.
 - getMeta → GET /api/v1/meta.
 - checkDuplicate → POST /api/v1/jobs/check-duplicate.
 - createDraft → POST /api/v1/jobs with action forced to draft. Only exact approved job data and an idempotency key. Rechecks metadata and duplicate results; exact matches always block. Possible matches require explicit resolution of the exact currently returned IDs.
@@ -30,3 +31,9 @@ The 12 tests passed before delivery. They mock fetch and do not create real jobs
 References:
 - API documentation supplied by CareerDrop owner: https://careerdrop.netlify.app/api/v1/openapi.json
 - Netlify function configuration: https://docs.netlify.com/build/functions/configuration/
+
+## Interview experiences
+
+Deploy the adapter together with the CareerDrop API and refresh the ChatGPT connector's tool list. Verify that `submitInterview` appears. For GPT Actions, refresh the schema from `/api/v1/openapi.json`.
+
+Preview the company name, role, total round count and any supplied round details. Omit personal fields unless the contributor requests attribution. After confirmation, call `submitInterview` with `confirmed: true` and a unique idempotency key. Only an ID with status `PENDING` confirms a submission. Check `/admin/interviews` before retrying an uncertain write. Only an admin can approve publication.

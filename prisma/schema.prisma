@@ -100,6 +100,7 @@ model Admin {
 /* ─────────────────────────── Catalogue ─────────────────────────── */
 
 model Company {
+  interviews Interview[]
   id          String   @id @default(cuid())
   name        String
   slug        String   @unique
@@ -476,4 +477,54 @@ model OAuthGrant {
   apiKey ApiKey      @relation(fields: [apiKeyId], references: [id], onDelete: Cascade)
 
   @@index([adminId])
+}
+
+enum InterviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model Interview {
+  id String @id @default(cuid())
+  companyName String
+  companyId String?
+  company Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  role String
+  total Int
+  rounds Json
+  result String?
+  anonymous Boolean
+  author String?
+  linkedin String?
+  status InterviewStatus @default(PENDING)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  likes InterviewLike[]
+  comments InterviewComment[]
+
+  @@index([status, createdAt(sort: Desc)])
+  @@index([companyId])
+}
+
+model InterviewLike {
+  interviewId String
+  interview Interview @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+  visitor String
+
+  @@id([interviewId, visitor])
+}
+
+model InterviewComment {
+  id String @id @default(cuid())
+  interviewId String
+  interview Interview @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+  body String
+  createdAt DateTime @default(now())
+  parentId String?
+  parent InterviewComment? @relation("Replies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies InterviewComment[] @relation("Replies")
+
+  @@index([interviewId, createdAt])
+  @@index([parentId])
 }
