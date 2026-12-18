@@ -46,10 +46,11 @@ describe("redirect URI allowlist", () => {
 });
 
 describe("what an OAuth connection may call", () => {
-  it("allows only the three endpoints behind the MCP tools", () => {
+  it("allows only the four endpoints behind the MCP tools", () => {
     expect(isOAuthRouteAllowed("GET", "/api/v1/meta")).toBe(true);
     expect(isOAuthRouteAllowed("POST", "/api/v1/jobs/check-duplicate")).toBe(true);
     expect(isOAuthRouteAllowed("POST", "/api/v1/jobs")).toBe(true);
+    expect(isOAuthRouteAllowed("POST", "/api/v1/interviews")).toBe(true);
     expect(isOAuthRouteAllowed("POST", "/api/v1/jobs/")).toBe(true);
   });
   it("blocks everything else, including publish, expire, update, bulk and listing", () => {

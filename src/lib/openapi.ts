@@ -1,3 +1,4 @@
+import { apiInterviewSchema } from "@/validators/interview";
 import { z } from "zod";
 import { API_SCOPES, JOB_STATUSES } from "@/config/options";
 import { SITE, siteUrl } from "@/config/site";
@@ -93,6 +94,15 @@ export function buildOpenApiSpec(serverUrl: string = siteUrl()): Json {
           parameters: [idempotencyHeader],
           requestBody: { required: true, content: json(ref("JobInput")) },
           responses: { "201": single("Created"), ...errorResponses(401, 403, 409, 413, 422, 429) },
+        },
+      },
+      "/api/v1/interviews": {
+        post: {
+          operationId: "submitInterview", summary: "Submit an interview for admin review",
+          description: "Needs jobs:write. Always pending. Anonymous by default, with name and LinkedIn discarded.",
+          parameters: [idempotencyHeader],
+          requestBody: { required: true, content: json(schemaOf(apiInterviewSchema)) },
+          responses: { "201": { description: "Pending review", content: json({ type: "object", properties: { data: { type: "object", properties: { id: { type: "string" }, status: { const: "PENDING" } } } } }) }, ...errorResponses(401, 403, 409, 413, 422, 429) },
         },
       },
       "/api/v1/jobs/bulk": {

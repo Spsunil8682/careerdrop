@@ -26,6 +26,7 @@ export const MAIN_NAV = [
   { href: "/remote-jobs", label: "Remote Jobs" },
   { href: "/fresher-jobs", label: "Fresher Jobs" },
   { href: "/internships", label: "Internships" },
+  { href: "/interviews", label: "Interviews" },
 ] as const;
 
 export const LEGAL_NAV = [

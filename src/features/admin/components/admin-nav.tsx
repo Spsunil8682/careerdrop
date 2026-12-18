@@ -13,6 +13,7 @@ const ITEMS = [
   { href: "/admin/categories", label: "Categories", icon: TagsIcon },
   { href: "/admin/sources", label: "Sources", icon: LayoutListIcon },
   { href: "/admin/community", label: "Community links", icon: LinkIcon },
+  { href: "/admin/interviews", label: "Interviews", icon: LayoutListIcon },
   { href: "/admin/reports", label: "Reports", icon: FlagIcon },
   { href: "/admin/api-keys", label: "API keys", icon: KeyRoundIcon },
   { href: "/admin/activity", label: "Activity", icon: HistoryIcon },

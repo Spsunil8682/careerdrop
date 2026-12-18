@@ -63,3 +63,24 @@ test("admin area is not reachable without signing in", async ({ page }) => {
   await page.goto("/admin/jobs");
   await expect(page).toHaveURL(/\/admin\/login/);
 });
+
+test("sharing an interview allows partial rounds and anonymous submission", async ({ page }) => {
+  await page.goto("/interviews/submit");
+  await page.getByLabel("Company name").fill("Interview Test Company");
+  await page.getByLabel("Job role").fill("Test Engineer");
+  await page.getByLabel("Total number of interview rounds").fill("5");
+  await expect(page.getByLabel("Round name")).toHaveCount(1);
+  await page.getByLabel("Round name").fill("Technical");
+  await page.getByLabel("Interview experience and questions asked").fill("How would you test a search form?");
+  await page.getByRole("button", { name: "Add Another Round" }).click();
+  await expect(page.getByLabel("Round name")).toHaveCount(2);
+  await page.getByRole("button", { name: "Remove", exact: true }).click();
+  await expect(page.getByLabel("Round name")).toHaveValue("Technical");
+  await page.getByLabel("Post anonymously").check();
+  await expect(page.getByLabel("Your name")).toHaveCount(0);
+  await expect(page.getByLabel("LinkedIn profile URL")).toHaveCount(0);
+  await page.getByRole("button", { name: "Submit Experience" }).click();
+  await expect(page.getByText(/pending admin approval/)).toBeVisible();
+  await page.goto("/interviews");
+  await expect(page.getByText("Interview Test Company")).toHaveCount(0);
+});

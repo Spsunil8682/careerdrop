@@ -64,6 +64,7 @@ async function Consent({ searchParams }: { searchParams: SearchParams }) {
           <li>Read the list of categories and job sources</li>
           <li>Check whether a job already exists</li>
           <li>Save new jobs as <strong className="text-foreground">drafts</strong></li>
+          <li>Submit interview experiences for admin approval</li>
         </ul>
         <p className="font-medium">It will not be able to publish, edit, expire or delete jobs.</p>
       </div>

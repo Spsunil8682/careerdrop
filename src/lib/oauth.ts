@@ -16,10 +16,10 @@ export const resourceUrl = () => `${siteUrl()}${MCP_PATH}`;
 export const issuerUrl = () => siteUrl();
 
 /**
- * An OAuth connection can only reach the three endpoints behind the MCP tools. Any other
+ * An OAuth connection can only reach the endpoints behind the MCP tools. Any other
  * REST endpoint (update, publish, expire, bulk, list) answers 403 for these tokens.
  */
-const OAUTH_ALLOWED_ROUTES = new Set(["GET /api/v1/meta", "POST /api/v1/jobs/check-duplicate", "POST /api/v1/jobs"]);
+const OAUTH_ALLOWED_ROUTES = new Set(["GET /api/v1/meta", "POST /api/v1/jobs/check-duplicate", "POST /api/v1/jobs", "POST /api/v1/interviews"]);
 export function isOAuthRouteAllowed(method: string, pathname: string): boolean {
   return OAUTH_ALLOWED_ROUTES.has(`${method.toUpperCase()} ${pathname.replace(/\/+$/, "") || "/"}`);
 }

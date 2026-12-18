@@ -93,7 +93,7 @@ export async function handleApi(
     }
     requireScope(key, opts.scope);
     if (key.oauth && !isOAuthRouteAllowed(request.method, new URL(request.url).pathname))
-      throw new AppError("FORBIDDEN", "OAuth connections can only read metadata, check duplicates and create drafts.");
+      throw new AppError("FORBIDDEN", "OAuth connections can only read metadata, check duplicates, create drafts and submit interviews for review.");
 
     const { raw, body } = (await readJson(request)) as { raw: string; body: unknown };
     const url = new URL(request.url);

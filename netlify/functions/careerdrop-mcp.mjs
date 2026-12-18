@@ -14,10 +14,24 @@ const CREATE = {type:'object',additionalProperties:false,required:['job','confir
   confirmedPossibleMatchIds:{type:'array',maxItems:100,items:{type:'string',minLength:1},description:'Exact IDs of possible matches displayed and explicitly determined by the owner to be different jobs.'},
   idempotencyKey:{type:'string',minLength:8,maxLength:128,pattern:'^[A-Za-z0-9_.:-]+$',description:'Unique to this confirmed payload; reuse only for the same payload.'}
 }};
+const INTERVIEW = {
+  type:'object', additionalProperties:false, required:['companyName','role','total','confirmed','idempotencyKey'],
+  properties:{
+    companyName:{type:'string',minLength:1,maxLength:120}, role:{type:'string',minLength:1,maxLength:120},
+    total:{type:'integer',minimum:1,maximum:50,description:'Total interview rounds, including those not described.'},
+    rounds:{type:'array',maxItems:50,items:{type:'object',additionalProperties:false,properties:{
+      name:{type:'string',maxLength:100},experience:{type:'string',maxLength:6000}
+    }}},
+    result:{type:'string',maxLength:120},anonymous:{type:'boolean',default:true},
+    author:{type:'string',maxLength:80},linkedin:{type:'string',maxLength:300},
+    confirmed:{type:'boolean',const:true},idempotencyKey:CREATE.properties.idempotencyKey
+  }
+};
 const TOOLS = [
   {name:'getMeta',description:'Call FIRST to read actual allowed category and source slugs. Combine with the documented JobInput schema.',inputSchema:empty,annotations:{readOnlyHint:true,openWorldHint:true}},
   {name:'checkDuplicate',description:'Read-only duplicate check. Exact matches block creation. Possible matches require explicit owner resolution.',inputSchema:DUP,annotations:{readOnlyHint:true,openWorldHint:true}},
-  {name:'createDraft',description:'Create an unpublished job only after the owner approves the current preview. Action is always draft. Rechecks live metadata and duplicates before saving.',inputSchema:CREATE,annotations:{readOnlyHint:false,destructiveHint:false,idempotentHint:true,openWorldHint:true}}
+  {name:'createDraft',description:'Create an unpublished job only after the owner approves the current preview. Action is always draft. Rechecks live metadata and duplicates before saving.',inputSchema:CREATE,annotations:{readOnlyHint:false,destructiveHint:false,idempotentHint:true,openWorldHint:true}},
+  {name:'submitInterview',description:'Submit a CareerDrop interview experience for admin review only. Preview the exact content and obtain explicit confirmation first. Use only supplied facts. Default to anonymous and omit personal details unless attribution is requested. Never publishes.',inputSchema:INTERVIEW,annotations:{readOnlyHint:false,destructiveHint:false,idempotentHint:true,openWorldHint:true}}
 ];
 const isObject = x => x !== null && typeof x === 'object' && !Array.isArray(x);
 const has = (x,k) => Object.prototype.hasOwnProperty.call(x,k);
@@ -65,10 +79,10 @@ async function api(auth,step,path,body,key) {
   let res;
   try {
     res=await fetch(BASE+path,{method:body===undefined?'GET':'POST',headers,body:body===undefined?undefined:JSON.stringify(body),redirect:'error',signal:AbortSignal.timeout(10000)});
-  } catch {throw new APIError(step,0,step==='createDraft'?'Write outcome unknown. Do not retry automatically.':'CareerDrop API connection failed.');}
-  if(!res.ok)throw new APIError(step,res.status,step==='createDraft'&&res.status>=500?'Write outcome unknown. Check saved jobs before retrying.':'CareerDrop returned an HTTP error.');
+  } catch {throw new APIError(step,0,(step==='createDraft'||step==='submitInterview')?'Write outcome unknown. Do not retry automatically.':'CareerDrop API connection failed.');}
+  if(!res.ok)throw new APIError(step,res.status,(step==='createDraft'||step==='submitInterview')&&res.status>=500?'Write outcome unknown. Check the admin dashboard before retrying.':'CareerDrop returned an HTTP error.');
   let data;
-  try {data=await res.json();} catch {throw new APIError(step,res.status,step==='createDraft'?'Unverified write outcome: non-JSON response.':'Unexpected API response.');}
+  try {data=await res.json();} catch {throw new APIError(step,res.status,(step==='createDraft'||step==='submitInterview')?'Unverified write outcome: non-JSON response.':'Unexpected API response.');}
   return data;
 }
 function metaOK(m) {
@@ -103,6 +117,14 @@ async function call(auth,name,args) {
   try {
     if(name==='getMeta')return toolResult(await getMeta(auth));
     if(name==='checkDuplicate')return toolResult(await checkDuplicate(auth,args));
+    if(name==='submitInterview') {
+      const {confirmed,idempotencyKey,...payload}=args;
+      if(payload.anonymous!==false){delete payload.author;delete payload.linkedin;}
+      const result=await api(auth,name,'/interviews',payload,idempotencyKey);
+      if(!isObject(result.data)||!result.data.id||typeof result.data.id!=='string'||result.data.status!=='PENDING')
+        return toolResult({error:'Pending submission could not be verified. Check the admin queue before retrying.'},true);
+      return toolResult({id:result.data.id,status:'PENDING'});
+    }
     if(name==='createDraft') {
       const j=args.job;
       const m=await getMeta(auth);
