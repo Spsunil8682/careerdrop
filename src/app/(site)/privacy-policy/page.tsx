@@ -3,11 +3,11 @@ import Link from "next/link";
 import { ProsePage } from "@/components/ui/prose-page";
 import { buildMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = buildMetadata({ title: "Privacy Policy", description: "How CareerDrop handles data: no accounts, no resumes, and only anonymous usage statistics.", path: "/privacy-policy" });
+export const metadata: Metadata = buildMetadata({ title: "Privacy Policy", description: "How CareerDrop handles data: no accounts, no resumes, and optional usage analytics.", path: "/privacy-policy" });
 
 export default function PrivacyPage() {
   return (
-    <ProsePage title="Privacy Policy" path="/privacy-policy" updated="15 December 2026" description="We collect as little as we can. Here is exactly what we do and don't store.">
+    <ProsePage title="Privacy Policy" path="/privacy-policy" updated="19 December 2026" description="We collect as little as we can. Here is exactly what we do and don't store.">
       <h2>What we don&apos;t collect</h2>
       <ul>
         <li>No accounts, passwords or sign-ups for job seekers.</li>
@@ -16,7 +16,11 @@ export default function PrivacyPage() {
       </ul>
       <h2>What we do record</h2>
       <ul>
-        <li><strong>Anonymous usage counts:</strong> when a job page is viewed, an apply button is clicked or a community button is clicked, we store the job, the type of action, the time and, for views, the referring website&apos;s domain. We do not store your IP address, device identifiers or any profile of you.</li>
+        <li><strong>Optional analytics.</strong> If you agree, first-party cookies remember your choice and a random browser identifier for up to 180 days. A session cookie expires after 30 minutes of inactivity. We count visits and actions including searches, filters, job views, saves, shares, outbound clicks and interview activity. Clicking Apply does not tell us whether you completed an application.</li>
+        <li>We record a pseudonymous visitor key, session, time, device class, referring domain and campaign tags. Analytics excludes search text, personal contact fields, interview text and raw IP addresses. We schedule cleanup of visitor-level events after 400 days.</li>
+        <li>If you choose Allow both, our server also sends limited event data, a separate pseudonymous identifier, session and device class to Google Analytics. We disable advertising personalization. CareerDrop only keeps analytics on our own system.</li>
+        <li>Use Analytics preferences below to change your choice. Declining clears the analytics identifiers and stops future tracking. We respect Do Not Track and Global Privacy Control.</li>
+        <li>Saved jobs stay in your browser. Remove a bookmark with the Saved button or clear your browser storage.</li>
         <li><strong>Abuse protection:</strong> to rate-limit abuse, we briefly keep a salted one-way hash of your IP address that changes every day and cannot be reversed or used to follow you over time.</li>
         <li><strong>Reports:</strong> if you report a job, we store your reason and any details you type. An email address is stored only if you choose to provide one.</li>
         <li><strong>Theme preference:</strong> your light or dark choice is saved in your own browser.</li>

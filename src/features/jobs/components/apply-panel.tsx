@@ -4,7 +4,7 @@ import { ExternalLinkIcon, MailIcon, PhoneIcon } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { WhatsAppIcon } from "@/components/ui/brand-icons";
 import type { PublicMethod } from "@/lib/job-dto";
-import { sendTrack } from "@/lib/track-client";
+import { trackEvent } from "@/lib/track-client";
 import { platformFromUrl, whatsappLink } from "@/lib/url";
 import { cn } from "@/lib/utils";
 import { CopyButton } from "./copy-button";
@@ -33,8 +33,8 @@ function MethodBlock({ method, job, closed }: { method: PublicMethod; job: { tit
         <p className="flex items-center gap-2 text-sm font-medium"><MailIcon className="size-4" aria-hidden="true" /> Apply by email</p>
         <p className="font-mono text-sm break-all">{method.email}</p>
         <div className="flex flex-wrap gap-2">
-          <a href={href} onClick={() => sendTrack({ type: "apply", methodId: method.id })} className={buttonVariants({ size: "sm" })}>Apply via Email</a>
-          <span onClickCapture={() => sendTrack({ type: "apply", methodId: method.id })}>
+          <a href={href} onClick={() => trackEvent({ kind: "hr_contact", action: "email", methodId: method.id })} className={buttonVariants({ size: "sm" })}>Apply via Email</a>
+          <span onClickCapture={() => trackEvent({ kind: "hr_contact", action: "copy", methodId: method.id })}>
             <CopyButton value={method.email} label="Copy Email" successMessage="Email copied" />
           </span>
         </div>
@@ -48,11 +48,11 @@ function MethodBlock({ method, job, closed }: { method: PublicMethod; job: { tit
         <p className="flex items-center gap-2 text-sm font-medium"><PhoneIcon className="size-4" aria-hidden="true" /> Contact recruiter</p>
         <p className="font-mono text-sm">{method.phone}</p>
         <div className="flex flex-wrap gap-2">
-          <span onClickCapture={() => sendTrack({ type: "apply", methodId: method.id })}>
+          <span onClickCapture={() => trackEvent({ kind: "hr_contact", action: "copy", methodId: method.id })}>
             <CopyButton value={method.phone} label="Copy Number" successMessage="Number copied" />
           </span>
           {wa && (
-            <a href={wa} target="_blank" rel="noopener noreferrer" onClick={() => sendTrack({ type: "apply", methodId: method.id })} className={cn(buttonVariants({ size: "sm" }), "bg-[#25D366] text-[#06210f] hover:bg-[#25D366]/85")}>
+            <a href={wa} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent({ kind: "hr_contact", action: "whatsapp", methodId: method.id })} className={cn(buttonVariants({ size: "sm" }), "bg-[#25D366] text-[#06210f] hover:bg-[#25D366]/85")}>
               <WhatsAppIcon /> WhatsApp
             </a>
           )}

@@ -1,33 +1,41 @@
-import { NextResponse } from "next/server";
-import { z } from "zod";
-import { logger } from "@/lib/logger";
-import { clientKey, rateLimit } from "@/lib/ratelimit";
-import { trackApplicationClick, trackJobView } from "@/services/tracking.service";
+import { beacon } from "@/validators/events";
+import { trackEvent } from "@/services/events";
 
-const body = z.discriminatedUnion("type", [
-  z.object({ type: z.literal("view"), jobId: z.string().min(1).max(40) }),
-  z.object({ type: z.literal("apply"), methodId: z.string().min(1).max(40) }),
-]);
-
-const ok = () => new NextResponse(null, { status: 204 });
-
-/** Anonymous analytics beacon. Same-origin only, rate limited, and stores only job/method ids. */
 export async function POST(request: Request) {
-  const origin = request.headers.get("origin");
-  if (origin && new URL(origin).host !== new URL(request.url).host) return new NextResponse(null, { status: 403 });
-  if (Number(request.headers.get("content-length") ?? 0) > 1024) return new NextResponse(null, { status: 413 });
-
-  const parsed = body.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return new NextResponse(null, { status: 400 });
-
-  try {
-    const rl = await rateLimit({ key: `track:${clientKey(request.headers)}`, limit: 120, windowSeconds: 60 });
-    if (!rl.allowed) return new NextResponse(null, { status: 429, headers: { "Retry-After": String(rl.retryAfterSeconds) } });
-    const ua = request.headers.get("user-agent");
-    if (parsed.data.type === "view") await trackJobView(parsed.data.jobId, request.headers.get("referer"), ua);
-    else await trackApplicationClick(parsed.data.methodId, ua);
-  } catch (error) {
-    logger.error("track failed", { error });
+  const h = request.headers;
+  if (
+    h.get("origin") !== new URL(request.url).origin ||
+    !h.get("content-type")?.startsWith("application/json")
+  )
+    return new Response(null, { status: 403 });
+  const reader = request.body?.getReader();
+  if (!reader) return new Response(null, { status: 400 });
+  let raw = "";
+  let bytes = 0;
+  const decoder = new TextDecoder();
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    bytes += value.length;
+    if (bytes > 1024) {
+      await reader.cancel();
+      return new Response(null, { status: 413 });
+    }
+    raw += decoder.decode(value);
   }
-  return ok();
+  let data: unknown;
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    return new Response(null, { status: 400 });
+  }
+  const parsed = beacon.safeParse(data);
+  if (!parsed.success) return new Response(null, { status: 400 });
+  try {
+    const result = await trackEvent(h, parsed.data);
+    if (result === "limited") return new Response(null, { status: 429, headers: { "Retry-After": "60" } });
+  } catch {
+    console.warn("Analytics unavailable");
+  }
+  return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
 }

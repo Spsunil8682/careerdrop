@@ -1,5 +1,6 @@
 "use client";
 import { useState, useRef, type ReactNode } from "react";
+import { trackEvent } from "@/lib/track-client";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -203,6 +204,7 @@ export function Reactions({ id, count }: { id: string; count: number }) {
                 await navigator.clipboard.writeText(url);
                 toast.success("Link copied");
               }
+              trackEvent({ kind: "interview_share", interviewId: id });
             } catch (error) {
               if (!(error instanceof Error && error.name === "AbortError")) prompt("Copy this link", url);
             }

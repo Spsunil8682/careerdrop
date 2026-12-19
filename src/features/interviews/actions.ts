@@ -1,5 +1,6 @@
 "use server";
 
+import { trackAfterResponse } from "@/services/events";
 import { headers, cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { createHash, randomUUID } from "node:crypto";
@@ -27,7 +28,8 @@ export async function submitExperience(data: FormData) {
   if (!(await allowed("submit", 5))) return slow;
   const parsed = parseExperience(data);
   if (!parsed.success) return parsed.error.issues[0].message;
-  await db.interview.create({ data: parsed.data });
+  const submitted = await db.interview.create({ data: parsed.data });
+  trackAfterResponse(await headers(), { kind: "interview_submit", interviewId: submitted.id });
   revalidatePath("/admin/interviews");
   return null;
 }
@@ -87,10 +89,11 @@ export async function interact(id: string, data: FormData) {
     const visitor = createHash("sha256")
       .update(id + token)
       .digest("hex");
-    await db.interview.update({
-      where,
-      data: { likes: { createMany: { data: [{ visitor }], skipDuplicates: true } } },
+    const inserted = await db.$transaction(async (tx) => {
+      await tx.interview.findUniqueOrThrow({ where, select: { id: true } });
+      return tx.interviewLike.createMany({ data: [{ interviewId: id, visitor }], skipDuplicates: true });
     });
+    if (inserted.count) trackAfterResponse(await headers(), { kind: "interview_like", interviewId: id });
   } else {
     const body = z.string().trim().min(1).max(1500).safeParse(data.get("body"));
     if (!body.success) return "Write a comment of 1–1,500 characters.";
@@ -102,7 +105,13 @@ export async function interact(id: string, data: FormData) {
       }))
     )
       return unavailable;
+    const recordId = randomUUID();
     await db.interview.update({ where, data: { comments: { create: { body: body.data, parentId } } } });
+    trackAfterResponse(await headers(), {
+      kind: parentId ? "interview_reply" : "interview_comment",
+      interviewId: id,
+      recordId,
+    });
   }
   revalidatePath("/interviews/" + id);
   return null;

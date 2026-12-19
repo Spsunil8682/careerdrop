@@ -62,7 +62,7 @@ export function JobCard({ job, className }: { job: PublicJob; className?: string
           {job.source && <> · via {job.source.name}</>}
         </p>
         <div className="relative z-10 flex shrink-0 items-center gap-1.5">
-          <ShareButton path={href} title={`${job.title} at ${job.company.name}`} variant="ghost" size="icon" />
+          <ShareButton jobId={job.id} path={href} title={`${job.title} at ${job.company.name}`} variant="ghost" size="icon" />
           <Link href={href} className={buttonVariants({ size: "sm" })} aria-label={`View details: ${job.title} at ${job.company.name}`}>
             View Details
           </Link>

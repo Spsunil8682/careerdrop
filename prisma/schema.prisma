@@ -528,3 +528,24 @@ model InterviewComment {
   @@index([interviewId, createdAt])
   @@index([parentId])
 }
+
+model AnalyticsEvent {
+  id         String   @id @default(cuid())
+  dedupe     String   @unique
+  kind       String
+  visitor    String
+  session    String
+  device     String
+  jobId      String?
+  interviewId String?
+  detail     String?
+  source     String?
+  medium     String?
+  campaign   String?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt, visitor])
+  @@index([kind, createdAt, jobId])
+  @@index([interviewId, createdAt])
+  @@index([session, createdAt])
+}

@@ -1,9 +1,19 @@
 "use client";
 import { useEffect } from "react";
-import { sendTrack } from "@/lib/track-client";
+import { trackEvent } from "@/lib/track-client";
 
-/** Counts one view per page load. Cached pages can't record views on the server, so the browser reports it. */
-export function ViewBeacon({ jobId }: { jobId: string }) {
-  useEffect(() => { sendTrack({ type: "view", jobId }); }, [jobId]);
+export function ViewBeacon({
+  jobId,
+  interviewId,
+}: { jobId: string; interviewId?: never } | { interviewId: string; jobId?: never }) {
+  useEffect(() => {
+    const send = () => {
+      if (jobId) trackEvent({ kind: "job_view", jobId });
+      if (interviewId) trackEvent({ kind: "interview_view", interviewId });
+    };
+    send();
+    window.addEventListener("cd-consent", send);
+    return () => window.removeEventListener("cd-consent", send);
+  }, [jobId, interviewId]);
   return null;
 }

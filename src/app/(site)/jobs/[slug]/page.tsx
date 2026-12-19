@@ -10,6 +10,7 @@ import { JobCard } from "@/features/jobs/components/job-card";
 import { PostedDate } from "@/features/jobs/components/posted-date";
 import { ShareButton } from "@/features/jobs/components/share-button";
 import { ViewBeacon } from "@/features/jobs/components/view-beacon";
+import { Bookmark } from "@/features/jobs/components/bookmark";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -142,9 +143,10 @@ async function JobContent({ params }: { params: PageProps<"/jobs/[slug]">["param
                     {job.company.websiteUrl ? <a href={job.company.websiteUrl} target="_blank" rel="noopener noreferrer nofollow" className="hover:underline">{job.company.name}</a> : job.company.name}
                   </p>
                 </div>
-                <ShareButton path={`/jobs/${job.slug}`} title={`${job.title} at ${job.company.name}`} />
+                <ShareButton jobId={job.id} path={`/jobs/${job.slug}`} title={`${job.title} at ${job.company.name}`} />
               </div>
               <div className="flex flex-wrap gap-1.5">
+                <Bookmark jobId={job.id} />
                 <Badge variant="outline">{WORK_MODE_LABELS[job.workMode]}</Badge>
                 <Badge variant="outline">{EMPLOYMENT_TYPE_LABELS[job.employmentType]}</Badge>
                 {job.isDemo && <Badge variant="destructive">Demo job</Badge>}
