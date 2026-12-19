@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 
 const ITEMS = [
   { href: "/admin", label: "Overview", icon: BarChart3Icon, exact: true },
+  { href: "/admin/analytics", label: "Analytics", icon: BarChart3Icon },
   { href: "/admin/jobs", label: "Jobs", icon: BriefcaseBusinessIcon },
   { href: "/admin/jobs/bulk", label: "Bulk import", icon: UploadIcon },
   { href: "/admin/companies", label: "Companies", icon: BuildingIcon },

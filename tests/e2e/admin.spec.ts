@@ -209,3 +209,15 @@ test("signing out ends the session", async ({ page }) => {
   await page.goto("/admin/jobs");
   await expect(page).toHaveURL(/\/admin\/login/);
 });
+
+test("analytics requires sign-in and supports grouping",async({page})=>{
+ await page.goto("/admin/analytics");
+ await expect(page).toHaveURL(/admin\/login/);
+ await login(page);
+ await page.getByRole("link",{name:"Analytics",exact:true}).click();
+ await expect(page.getByText("Unique visitors",{exact:true})).toBeVisible();
+ await page.getByLabel("Group activity").selectOption("week");
+ await page.getByRole("button",{name:"Apply",exact:true}).click();
+ await expect(page).toHaveURL(/interval=week/);
+ await expect(page.getByText("Interview engagement")).toBeVisible();
+});

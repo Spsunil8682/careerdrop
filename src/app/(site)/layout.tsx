@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { AnalyticsControls } from "@/features/analytics/consent";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -12,6 +14,7 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
       </a>
       <SiteHeader />
       <main id="main" className="flex-1">{children}</main>
+      <Suspense fallback={null}><AnalyticsControls google={!!(process.env.GA4_MEASUREMENT_ID && process.env.GA4_API_SECRET)} /></Suspense>
       <SiteFooter />
       <JsonLd data={websiteJsonLd()} />
       <JsonLd data={organizationJsonLd()} />

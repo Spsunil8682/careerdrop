@@ -1,3 +1,4 @@
+import { ViewBeacon } from "@/features/jobs/components/view-beacon";
 import { cache, Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -37,6 +38,7 @@ async function Story({ params }: Props) {
   const p = await load((await params).id);
   return (
     <>
+      <ViewBeacon interviewId={p.id} />
       <h1 className="text-3xl font-bold">
         {p.role} interview at {p.companyName}
       </h1>

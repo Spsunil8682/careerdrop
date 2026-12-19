@@ -1,0 +1,27 @@
+export const filters = [
+  "category",
+  "experience",
+  "city",
+  "skills",
+  "salary",
+  "workMode",
+  "type",
+  "posted",
+  "source",
+  "company",
+] as const;
+export const pages = [
+  "home",
+  "jobs",
+  "job",
+  "category",
+  "location",
+  "remote-jobs",
+  "fresher-jobs",
+  "internships",
+  "community",
+  "interviews",
+  "interview",
+  "submit",
+  "other",
+] as const;

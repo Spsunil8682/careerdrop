@@ -1,20 +1,23 @@
 "use client";
 import { CheckIcon, Share2Icon } from "lucide-react";
 import { useState } from "react";
+import { trackEvent } from "@/lib/track-client";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 
 /** Uses the native share sheet where available, otherwise copies the link. */
-export function ShareButton({ path, title, variant = "outline", size = "sm", label = "Share" }: { path: string; title: string; variant?: "outline" | "ghost"; size?: "sm" | "default" | "icon"; label?: string }) {
+export function ShareButton({ jobId, path, title, variant = "outline", size = "sm", label = "Share" }: { jobId: string; path: string; title: string; variant?: "outline" | "ghost"; size?: "sm" | "default" | "icon"; label?: string }) {
   const [done, setDone] = useState(false);
   async function share() {
     const url = new URL(path, window.location.origin).toString();
     try {
       if (typeof navigator.share === "function") {
         await navigator.share({ title, url });
+        trackEvent({kind:"job_share",jobId});
         return;
       }
       await navigator.clipboard.writeText(url);
+      trackEvent({kind:"job_share",jobId});
       setDone(true);
       toast.success("Link copied");
       setTimeout(() => setDone(false), 2000);

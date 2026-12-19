@@ -84,3 +84,37 @@ test("sharing an interview allows partial rounds and anonymous submission", asyn
   await page.goto("/interviews");
   await expect(page.getByText("Interview Test Company")).toHaveCount(0);
 });
+
+test("consent controls job analytics and excludes the search text", async ({page})=>{
+ const events:Record<string,string>[]=[];
+ await page.exposeFunction("captureEvent",(body:string)=>events.push(JSON.parse(body)));
+ await page.addInitScript(()=>{
+  const send=navigator.sendBeacon.bind(navigator);
+  navigator.sendBeacon=(url,body)=>{
+   if(url==="/api/track"&&body instanceof Blob){
+    void body.text().then((window as Window & {captureEvent?:(text:string)=>void}).captureEvent);
+   }
+   return send(url,body);
+  };
+ });
+ const response=page.waitForResponse(r=>r.url().endsWith("/api/track"));
+ await page.goto("/jobs?q=react&workMode=remote&utm_source=newsletter&utm_campaign=weekly");
+ await expect(page.getByRole("button",{name:"CareerDrop only"})).toBeVisible();
+ expect(events).toHaveLength(0);
+ await page.getByRole("button",{name:"CareerDrop only"}).click();
+ await expect.poll(()=>events.map(e=>e.kind).sort()).toEqual(["filter","job_search","page_view"]);
+ expect((await response).status()).toBe(204);
+ expect(JSON.stringify(events)).not.toContain("react");
+ expect(events.find(e=>e.kind==="page_view")).toMatchObject({source:"newsletter",campaign:"weekly"});
+ await page.goto("/jobs");
+ await page.locator("article").first().getByRole("link",{name:/View details/i}).click();
+ await page.getByRole("button",{name:"Save job",exact:true}).click();
+ await expect.poll(()=>events.map(e=>e.kind)).toEqual(expect.arrayContaining(["job_view","bookmark"]));
+ await page.getByRole("button",{name:"Analytics preferences",exact:true}).click();
+ await page.getByRole("button",{name:"Decline"}).click();
+ expect((await page.context().cookies()).some(c=>c.name==="cd_visitor")).toBe(false);
+ const n=events.length;
+ await page.goto("/jobs");
+ await expect(page.locator("article").first()).toBeVisible();
+ expect(events).toHaveLength(n);
+});
