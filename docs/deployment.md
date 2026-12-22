@@ -83,3 +83,16 @@ Prefer additive changes (new nullable columns, new tables) so the old and new co
 - **Soft 404 status.** With Cache Components, an unknown `/jobs/<slug>` returns HTTP 200 with the not-found page and `noindex`, because the status code is sent before the data lookup finishes. Search engines treat the `noindex` correctly, and expired jobs are handled explicitly.
 - **CSP.** Scripts allow `'unsafe-inline'` because Next.js inlines bootstrap scripts. Moving to nonces would make every page dynamic.
 - **Rate limiting** is a Postgres fixed window. It is accurate and needs no extra service, but adds a small write per limited request. Move it to Redis if traffic grows a lot.
+
+## CareerDrop Publisher on Vercel
+
+The App Router serves stateless Streamable HTTP at `https://www.careerdrop.in/api/v1/mcp`.
+Use the production site URL for `NEXT_PUBLIC_SITE_URL`. No Netlify function or rewrite is required.
+Connect with a Bearer API key scoped to `jobs:read` and `jobs:write` in the connector's secure credential field.
+After deployment, an unauthenticated JSON POST should return 401. A browser GET returns 405 because there is no standalone event stream.
+
+Verify authenticated `initialize`, send `notifications/initialized`, then check that `tools/list` exposes only
+`getMeta`, `checkDuplicate`, and `createDraft`. Read the metadata and check for duplicates before asking for approval.
+Draft creation requires `confirmed: true` and an `idempotencyKey`. Supply `confirmedPossibleMatchIds` only for
+reviewed, distinct jobs. For retries keep the arguments and key identical. Use a new key for changed arguments.
+Existing REST publication and interview endpoints are separate from this adapter.
