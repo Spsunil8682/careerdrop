@@ -28,6 +28,8 @@ export interface SaveOptions {
   publish?: boolean;
   /** The caller has seen the possible-duplicate warning and says this is a different job. */
   confirmNotDuplicate?: boolean;
+  /** Publisher approval only covers the specific possible matches reviewed. */
+  confirmedPossibleMatchIds?: string[];
 }
 
 export const jobUrl = (slug: string) => absoluteUrl(`/jobs/${slug}`);
@@ -343,10 +345,11 @@ export async function createJob(payload: JobPayload, ctx: JobContext, opts: Save
   const { category } = await resolveCategoryAndSource(state);
   if (opts.publish) assertPublishable(state, Boolean(category), now);
 
-  throwIfDuplicate(
-    await findDuplicates({ title: state.title, companyName: state.company.name, city: state.city, workMode: state.workMode, sourceUrl: state.sourceUrl }, now),
-    opts.confirmNotDuplicate,
-  );
+  const matches = await findDuplicates({ title: state.title, companyName: state.company.name, city: state.city, workMode: state.workMode, sourceUrl: state.sourceUrl }, now);
+  const approved = opts.confirmedPossibleMatchIds && new Set(opts.confirmedPossibleMatchIds);
+  throwIfDuplicate(matches, approved
+    ? approved.size === matches.length && matches.every((match) => approved.has(match.id))
+    : opts.confirmNotDuplicate);
 
   const job = await persist(state, ctx, {
     existing: null,
