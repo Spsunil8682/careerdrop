@@ -20,13 +20,16 @@ export interface MetaInput {
 export function buildMetadata({ title, description, path, image, noindex, type = "website" }: MetaInput): Metadata {
   const url = absoluteUrl(path);
   const desc = truncate(description, 160);
+  const images = image
+    ? [{ url: image }]
+    : [{ url: absoluteUrl("/careerdrop-share.png"), width: 1200, height: 630, alt: `${SITE.name} — ${SITE.tagline}` }];
   return {
     title,
     description: desc,
     alternates: { canonical: url },
     robots: noindex ? { index: false, follow: true } : undefined,
-    openGraph: { title, description: desc, url, siteName: SITE.name, type, locale: "en_IN", images: image ? [{ url: image }] : undefined },
-    twitter: { card: "summary_large_image", title, description: desc, images: image ? [image] : undefined },
+    openGraph: { title, description: desc, url, siteName: SITE.name, type, locale: "en_IN", images },
+    twitter: { card: "summary_large_image", title, description: desc, images },
   };
 }
 

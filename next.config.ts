@@ -36,13 +36,21 @@ const nextConfig: NextConfig = {
       },
     },
   },
-  /** These categories have dedicated landing pages; a real 308 (not a client redirect) keeps link equity. */
   async redirects() {
-    return Object.entries(SPECIAL_CATEGORY_ROUTES).map(([slug, destination]) => ({
-      source: `/jobs/category/${slug}`,
-      destination,
-      permanent: true,
-    }));
+    return [
+      {
+        // Keep Publisher, authentication and admin requests on their original host.
+        source: "/:path((?!(?:api|admin|oauth|\\.well-known|_next)(?:/|$)).*)",
+        has: [{ type: "host", value: "careerdrop\\.netlify\\.app" }],
+        destination: "https://www.careerdrop.in/:path",
+        permanent: true,
+      },
+      ...Object.entries(SPECIAL_CATEGORY_ROUTES).map(([slug, destination]) => ({
+        source: `/jobs/category/${slug}`,
+        destination,
+        permanent: true as const,
+      })),
+    ];
   },
 
   async headers() {

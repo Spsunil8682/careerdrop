@@ -1,6 +1,22 @@
 import { describe, expect, it } from "vitest";
 import type { PublicJobDetail } from "@/lib/job-dto";
-import { breadcrumbJsonLd, jobDescriptionHtml, jobPostingEligibility, jobPostingJsonLd } from "@/lib/seo";
+import { breadcrumbJsonLd, buildMetadata, jobDescriptionHtml, jobPostingEligibility, jobPostingJsonLd } from "@/lib/seo";
+
+describe("social previews", () => {
+  const page = { title: "Jobs", description: "Latest jobs", path: "/jobs" };
+
+  it("uses the branded image for both networks without changing noindex", () => {
+    const metadata = buildMetadata({ ...page, noindex: true });
+    const images = [{ url: expect.stringMatching(/^https?:\/\/.+\/careerdrop-share\.png$/), width: 1200, height: 630 }];
+    expect(metadata).toMatchObject({ openGraph: { images }, twitter: { images }, robots: { index: false } });
+  });
+
+  it("keeps page-specific images", () => {
+    const image = "https://example.com/job.png";
+    const images = [{ url: image }];
+    expect(buildMetadata({ ...page, image })).toMatchObject({ openGraph: { images }, twitter: { images } });
+  });
+});
 
 const NOW = new Date("2026-12-15T10:00:00Z");
 
