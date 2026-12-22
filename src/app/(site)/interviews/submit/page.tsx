@@ -1,5 +1,11 @@
 import { ExperienceForm } from "@/features/interviews/forms";
-export const metadata = { title: "Share an interview experience" };
+import { buildMetadata } from "@/lib/seo";
+
+export const metadata = buildMetadata({
+  title: "Share an interview experience",
+  description: "Share your interview rounds, questions and results on CareerDrop to help other candidates prepare. Each submission is reviewed before publication.",
+  path: "/interviews/submit",
+});
 export default function Page() {
   return (
     <>
