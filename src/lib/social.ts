@@ -5,6 +5,7 @@ export interface SocialPosts {
   linkedin: string;
   whatsapp: string;
   telegram: string;
+  x: string;
 }
 
 type SocialJob = Pick<PublicJob, "title" | "company" | "experienceText" | "location" | "city" | "workMode" | "skills" | "salaryText" | "category">;
@@ -43,6 +44,13 @@ export function buildSocialPosts(job: SocialJob, url: string, telegramUrl?: stri
     .join(" ");
 
   return {
+    x: (() => {
+      const suffix = `\nApply: ${url}\n#Hiring #TechJobs`;
+      const intro = `We're hiring: ${job.title} at ${job.company.name}\n📍 ${f.place}`;
+      const available = Math.max(0, 279 - suffix.length);
+      const clippedIntro = intro.length > available ? `${intro.slice(0, Math.max(0, available - 1)).trimEnd()}…` : intro;
+      return `${clippedIntro}${suffix}`;
+    })(),
     linkedin: lines(
       `${job.company.name} is hiring: ${job.title}`,
       "",

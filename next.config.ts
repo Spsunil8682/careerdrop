@@ -1,5 +1,11 @@
 import type { NextConfig } from "next";
-import { SPECIAL_CATEGORY_ROUTES } from "./src/config/options";
+
+// Keep Next config self-contained: its TypeScript loader emits this file as ESM, where Node
+// cannot resolve extensionless imports from application TypeScript modules.
+const SPECIAL_CATEGORY_ROUTES: Record<string, string> = {
+  internships: "/internships",
+  "fresher-jobs": "/fresher-jobs",
+};
 
 const isDev = process.env.NODE_ENV !== "production";
 

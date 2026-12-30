@@ -126,7 +126,7 @@ export async function bulkImportAction(json: string): Promise<ActionResult<{ res
   });
 }
 
-export async function socialPostsAction(jobId: string): Promise<ActionResult<{ linkedin: string; whatsapp: string; telegram: string }>> {
+export async function socialPostsAction(jobId: string): Promise<ActionResult<{ linkedin: string; whatsapp: string; telegram: string; x: string }>> {
   return guarded(async () => {
     const row = await jobRepo.findByIdFull(id.parse(jobId));
     if (!row) throw new AppError("NOT_FOUND", "Job not found.");
